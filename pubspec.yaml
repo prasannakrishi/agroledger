@@ -1,0 +1,29 @@
+name: agroledger
+description: AgroLedger - offline-first farm business management platform.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Presentation state, routing, dependency injection, translations (ADR-001 baseline, README).
+  get: ^4.6.6
+  # Primary local database (ADR-011). SQLite via Drift.
+  drift: ^2.20.0
+  # Platform connection helper: native SQLite on Android, WASM + web worker on Web.
+  drift_flutter: ^0.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: '>=5.0.0 <7.0.0'
+  # Drift code generator; must stay on the same minor version line as `drift`.
+  drift_dev: ^2.20.0
+  build_runner: ^2.4.0
+
+flutter:
+  uses-material-design: true
