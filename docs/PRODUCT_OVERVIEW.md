@@ -1,0 +1,50 @@
+# Product Overview
+
+## 1. Vision
+
+Make farm-business management organized, measurable, and data-driven. AgroLedger connects day-to-day field operations with labor, costs, production, sales, and financial records in one system.
+
+## 2. Target users
+
+- Agricultural business owners and organization owners
+- Farm administrators and managers
+- Field supervisors
+- Accountants
+- Read-only stakeholders
+
+Workers are maintained as operational records. A worker does not need an AgroLedger login to be registered, assigned, or included in attendance.
+
+## 3. Organization structure
+
+`Organization → Sites/Farms → Plots → Crop Seasons`
+
+- An Organization represents one agricultural business.
+- A Site/Farm is an operational location belonging to an Organization.
+- A Plot is a defined field or sub-area within a Site.
+- A Crop Season represents a crop cycle assigned to a Site and optionally one or more Plots.
+- Workers belong to the Organization and may be assigned to multiple Sites.
+
+## 4. Main workflows
+
+1. Create or open a local Organization.
+2. Configure its profile, Sites, Plots, and Crop Seasons.
+3. Register workers and assign them to Sites.
+4. Plan crop operations, labor, inputs, budgets, and expected production.
+5. Schedule work and assign responsible app users.
+6. Record attendance, expenses, purchases, payments, production, and sales.
+7. Review operational and financial reports.
+8. Pro/Max organizations can enable authenticated cloud backup/sync and access their workspace on authorized devices.
+
+## 5. Product principles
+
+- Local-first reads and writes.
+- No login requirement for Free local use.
+- Google authentication is for cloud identity/access; it does not itself grant a paid subscription.
+- Subscription belongs to the Organization, not an individual staff member.
+- Existing local and historical data must not be silently deleted when a plan expires or is downgraded.
+- Organization data must never leak across workspaces.
+- Historical records should remain auditable.
+
+## 6. Platforms and language
+
+Initial delivery target: Flutter Android. Keep architecture compatible with future web/desktop expansion where practical. The user interface should support English and Nepali localization; language preference is stored per app user/device profile as appropriate.
