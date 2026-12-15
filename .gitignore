@@ -1,0 +1,36 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Android / signing secrets
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/service-account*.json
+**/*adminsdk*.json
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Test / coverage output
+coverage/
