@@ -7,6 +7,7 @@
 - Free supports local-only use without mandatory login.
 - Pro and Max unlock cloud backup/sync and multi-device access.
 - Google authentication and subscription validation are separate. A successful Google sign-in does not automatically grant paid features.
+- Supabase Auth authenticates cloud users; PostgreSQL-backed Organization subscription records determine entitlements.
 
 ## 2. Initial plan baseline
 
@@ -30,7 +31,7 @@
 
 - Active Worker means a Worker record with active status. Inactive/archived workers do not consume the active-worker allowance.
 - Active Crop Season means a season in an active lifecycle state. Archived seasons retain historical data and do not consume the active-season allowance.
-- Site and Organization limits are enforced by the backend when creating or activating records.
+- Site and Organization limits are enforced by trusted backend operations when creating or activating records.
 - Exact definitions of active statuses must be implemented consistently across app and backend.
 
 ## 4. Downgrade and expiry behavior
@@ -40,12 +41,24 @@
 - Disable cloud writes/sync when entitlement is not valid, according to the final grace-period policy.
 - If the Organization exceeds a lower plan's limits, retain existing records but block new activations/additions until it is within limits.
 - Display a clear explanation and upgrade path; never silently hide or erase records.
+- Preserve pending local operations during expiry; define whether they can sync after renewal and how conflicts are handled.
 
 ## 5. Enforcement
 
-Store plan definitions and entitlements in backend-managed configuration. The client may cache entitlements for display and offline behavior, but server-side Cloud Functions and Security Rules must validate privileged cloud operations and prevent client-side plan bypass.
+Store plan definitions and Organization subscription/entitlement state in PostgreSQL. The client may cache entitlements for display and offline behavior, but it is not authoritative.
 
-## 6. Still to decide
+Use RLS for tenant membership and row-level access. Use database constraints/functions and/or Supabase Edge Functions for operations that require trusted entitlement checks, atomic limit enforcement, payment webhooks, or privileged workflows. Never trust a client-supplied plan name, price, payment status, or limit.
+
+## 6. Cost and usage controls
+
+- Keep plan entitlements configurable in backend data rather than hardcoded in UI.
+- Track database size, file storage, egress, Edge Function usage, and notification-provider costs.
+- Compress and resize images before upload; avoid unnecessary duplicate files and large payloads.
+- Prefer batched sync and efficient indexed queries over frequent polling.
+- Set usage alerts and budget limits where supported. Review actual usage before upgrading infrastructure.
+- Do not promise cloud availability on Supabase Free: free projects may pause after low activity and do not include automatic backups.
+
+## 7. Still to decide
 
 - Plan prices and billing interval
 - Payment gateway and payment reconciliation
@@ -54,5 +67,6 @@ Store plan definitions and entitlements in backend-managed configuration. The cl
 - Trial policy, refunds, taxes, and invoice requirements
 - Exact Pro reminder behavior and Max notification delivery policy
 - Whether additional sites/seasons/workers can be purchased as add-ons
+- Production hosting tier and backup/restore objectives
 
 Do not hardcode unapproved prices or payment provider details.
