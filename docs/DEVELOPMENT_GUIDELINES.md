@@ -3,7 +3,9 @@
 ## 1. General rules
 
 - Keep the application offline-first.
-- Use Sembast as the only primary local database unless an architecture decision explicitly changes this.
+- Use Drift + SQLite as the only primary local business-data database.
+- Use Supabase as the cloud backend; do not introduce Firebase Auth or Firestore without a new accepted architecture decision.
+- Keep Firebase Cloud Messaging isolated as the approved push-notification provider.
 - Keep one Flutter app and one codebase for Free, Pro, and Max.
 - Preserve Organization and workspace isolation from the first implementation.
 - Prefer small, reviewable, file-by-file changes.
@@ -14,28 +16,49 @@
 
 - GetX controllers manage presentation state and call use cases.
 - Use cases contain application workflows.
-- Domain entities and repository contracts must not depend on Flutter or Firebase.
-- Data sources encapsulate Sembast and Firebase APIs.
+- Domain entities and repository contracts must not depend on Flutter, Drift, SQLite, Supabase, or Firebase.
+- Local data sources encapsulate Drift queries and SQLite migrations.
+- Remote data sources encapsulate Supabase Auth, PostgreSQL Data API/RPC, Edge Functions, and Storage.
+- FCM is accessed through a notification abstraction.
 - Business rules and calculations must not be embedded in widgets.
 - Keep plan entitlements and permission checks centralized.
 
 ## 3. Local-first behavior
 
-- Read application data from local repositories.
+- Read application data from local Drift repositories.
+- Persist local changes and sync-queue operations in the same SQLite transaction.
 - Persist local changes before attempting network synchronization.
 - Keep Free users independent of authentication and network access.
 - Do not delete local data on logout, expiry, or downgrade.
-- Make migrations explicit and test old-to-new database upgrades.
+- Make Drift schema migrations explicit, versioned, and tested.
+- Maintain separate migration scripts for PostgreSQL; do not assume SQLite migrations can be reused unchanged.
 
-## 4. Code quality
+## 4. Supabase and security
+
+- Enable and test RLS on every tenant-owned table exposed to the client.
+- Never put service-role or database-owner secrets in the Flutter app.
+- Treat the client-provided Organization ID as a selector, not proof of authorization.
+- Use PostgreSQL constraints/transactions for data integrity and Edge Functions only for trusted workflows that need server-side orchestration or secrets.
+- Keep SQL migrations, RLS policies, indexes, and database functions under version control.
+- Test authorization with multiple Organizations and user roles.
+
+## 5. Cost discipline
+
+- Prefer local Supabase CLI development to always-on hosted development environments where practical.
+- Avoid unnecessary hosted projects, polling, duplicate uploads, oversized images, and unindexed queries.
+- Measure database, storage, egress, and function usage before selecting a paid tier.
+- Do not use Supabase Free as a production availability guarantee; review current pause, backup, and quota behavior before launch.
+- Keep optional integrations (SMS, WhatsApp, advanced analytics) out of the critical path until their business value and recurring cost are approved.
+
+## 6. Code quality
 
 - Use null safety and clear, consistent naming.
 - Keep functions focused and avoid duplicated business logic.
-- Add tests for calculations, validation, repositories, migrations, and sync behavior.
+- Add tests for calculations, validation, repositories, Drift migrations, PostgreSQL migrations/RLS, and sync behavior.
 - Run formatter, analyzer, and relevant tests for changed code.
 - Never commit generated secrets or machine-specific configuration.
 
-## 5. Git workflow
+## 7. Git workflow
 
 - Use descriptive feature branches for substantial work.
 - Keep commits focused and use imperative commit messages.
@@ -43,6 +66,6 @@
 - Review the diff before committing.
 - Keep `main` releasable; use pull requests for risky or cross-cutting changes.
 
-## 6. Documentation
+## 8. Documentation
 
 Update the relevant document whenever a confirmed architecture, schema, entitlement, or workflow decision changes. Mark unresolved decisions as open; do not turn assumptions into approved requirements.
