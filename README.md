@@ -12,6 +12,7 @@ AgroLedger is an offline-first farm business management platform for agricultura
 - **Cloud is an upgrade:** Free is local-only. Pro and Max add authenticated cloud backup/synchronization and multi-device access.
 - **Secure by design:** membership, role permissions, organization boundaries, and subscription entitlements are enforced by trusted backend services—not only by the UI.
 - **Traceable records:** operational and financial records carry ownership, timestamps, versioning, and deletion/audit metadata.
+- **Cost-aware architecture:** use relational open standards and managed services selectively; avoid unnecessary paid infrastructure and keep provider-specific code behind interfaces.
 
 ## Core modules
 
@@ -45,16 +46,23 @@ Plan limits and entitlements are configurable on the backend. “Unlimited” Ma
 
 ## Technology direction
 
-- Flutter / Dart (Android-first)
-- GetX for presentation state and dependency management
-- Sembast for the primary local database
-- Firebase Authentication for paid cloud access
-- Cloud Firestore for synchronized organization data
-- Firebase Cloud Functions for trusted business logic and entitlement checks
-- Firebase Storage for supported files and images
-- Firebase Cloud Messaging (FCM) for app-user push notifications
+- **Flutter / Dart:** Android-first client and single application codebase.
+- **GetX:** presentation state and dependency management.
+- **Drift + SQLite:** primary local database for Free, Pro, and Max; all core screens read from local repositories.
+- **Supabase Auth:** Google OAuth sign-in for paid cloud access and authorized app members.
+- **Supabase PostgreSQL:** relational, organization-scoped cloud database with Row Level Security (RLS).
+- **Supabase Edge Functions / PostgreSQL functions:** trusted server-side workflows and privileged operations where needed.
+- **Supabase Storage:** organization logos, receipts, and supported attachments.
+- **Firebase Cloud Messaging (FCM):** push notifications to authorized app users; Firebase is retained only for this notification capability unless a later ADR changes it.
 
-These are the approved architecture choices for the initial implementation; detailed decisions are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Keep local and remote implementations behind repository/data-source interfaces. Do not couple domain logic or GetX controllers directly to Drift or Supabase APIs. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Cost strategy
+
+- Use the local Supabase CLI stack for development where practical, avoiding always-on cloud environments during early development.
+- Start with the Supabase Free tier for development/controlled evaluation only, accepting its quotas and inactivity pause behavior.
+- Before users rely on cloud availability, select a production plan with backups and no inactivity pause; validate current pricing and expected storage, egress, and compute against real usage.
+- Keep development and production credentials/data isolated. Do not create extra hosted environments until they provide clear value.
 
 ## Documentation
 
@@ -72,7 +80,7 @@ These are the approved architecture choices for the initial implementation; deta
 
 ## Project status
 
-**Status: Architecture and requirements baseline.** This repository is being initialized with product and technical documentation. Application implementation, Firebase project configuration, production security rules, subscription billing, and deployment environments must be added and verified in subsequent development stages.
+**Status: Architecture and requirements baseline.** This repository contains the approved product and technical baseline. Application implementation, Supabase project/schema configuration, production RLS policies, subscription billing, notification delivery, and deployment environments must be added and verified in subsequent development stages.
 
 ## Repository
 
