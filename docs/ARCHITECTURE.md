@@ -2,18 +2,20 @@
 
 ## 1. Architecture summary
 
-AgroLedger is a Flutter, feature-first application using Clean Architecture boundaries. Sembast is the primary local database. Firebase provides optional cloud identity, synchronization, storage, and trusted backend operations for paid plans.
+AgroLedger is a Flutter, feature-first application using Clean Architecture boundaries. **Drift + SQLite** is the primary local database for every plan. **Supabase** provides optional cloud identity, PostgreSQL data, storage, and trusted backend operations for paid plans. Firebase Cloud Messaging (FCM) is retained for app-user push notifications only.
 
-**Local database remains the primary application data source even when online.** Do not make core screens depend directly on Firestore reads.
+**Local database remains the primary application data source even when online.** Core screens must not depend on live network reads. Free users must be able to use the application without authentication or an internet connection.
+
+The architecture is provider-aware but not provider-coupled: domain contracts must not depend on Drift, Supabase, or Firebase SDK types.
 
 ## 2. Application layers
 
 - **Presentation:** Flutter screens/widgets and GetX controllers. Controllers coordinate UI state only.
-- **Domain:** entities, repository contracts, use cases, validation, and business rules.
-- **Data:** local Sembast data sources, remote Firebase data sources, DTOs/mappers, repository implementations, and sync adapters.
-- **Core services:** workspace selection, authentication, permissions, subscription entitlements, database, sync queue, notifications, localization, and diagnostics.
+- **Domain:** entities, repository contracts, use cases, validation, and business rules. No Flutter/database/backend SDK dependencies.
+- **Data:** Drift local data sources, Supabase remote data sources, DTOs/mappers, repository implementations, and sync adapters.
+- **Core services:** workspace selection, authentication, permissions, subscription entitlements, database/migrations, sync queue, notifications, localization, and diagnostics.
 
-Avoid Firebase queries, database implementation details, or substantial business calculations inside GetX controllers.
+Avoid Supabase queries, Drift SQL, Firebase calls, or substantial business calculations inside GetX controllers.
 
 ## 3. Proposed Flutter structure
 
@@ -60,66 +62,80 @@ lib/
     settings/
 ```
 
-## 4. Local storage
+## 4. Local storage — Drift + SQLite
 
-Use Sembast as the only primary local database for the initial release. Do not introduce Drift without an explicit architecture decision. Keep local persistence behind repository/data-source interfaces.
+- Use Drift as the typed persistence/query layer over SQLite.
+- Drift is the sole primary local business-data database; do not add Sembast or a second competing local database.
+- Use explicit schema versions and tested migrations.
+- Use SQLite transactions for related local writes, especially business record + sync queue + local projection changes.
+- Add indexes for frequent filters such as organization, site, crop season, date, status, and sync state.
+- Use generated Drift code and keep SQL/table definitions in the local data layer.
+- Store monetary values as integer minor units or a documented fixed-precision representation; never use binary floating-point for financial totals.
+- Database name: `agroledger_<environment>.sqlite` (platform-specific database directory).
 
-Suggested database name: `agroledger_<environment>.db`.
-
-Workspace isolation key:
+Workspace isolation:
 - Paid workspace: `environment|userId|organizationId`
 - Free workspace: `environment|localOwnerId|organizationId`
 
-The local owner identifier must be generated and stored safely by the app; it is not a cloud authentication UID. Switching accounts or Organizations must switch workspace scope. Logging out must not delete local business data.
+The local owner identifier must be generated and stored safely by the app; it is not a cloud authentication UID. Switching accounts or Organizations must switch workspace scope. Logging out must not delete local business data. Local workspace ownership and database encryption/key management must be explicitly designed before storing sensitive production data.
 
-## 5. Firebase services
+## 5. Supabase cloud services
 
-- Firebase Authentication: Google sign-in for paid cloud access and authorized members.
-- Cloud Firestore: organization-scoped synchronized records and server-managed metadata.
-- Cloud Functions: trusted membership, subscription, limit, invitation, and other privileged business operations.
-- Firebase Storage: receipts, organization logos, and supported attachments.
-- Firebase Cloud Messaging: push notifications to authorized app users.
-- Crashlytics: production crash diagnostics, subject to privacy configuration.
+- **Supabase Auth:** Google OAuth for paid cloud access and authorized members. Supabase Auth user ID is the canonical authenticated identity in the application backend.
+- **PostgreSQL:** relational Organization-scoped cloud records, constraints, indexes, transactions, reporting queries, and audit data.
+- **Row Level Security (RLS):** mandatory tenant and membership boundary on every client-accessible tenant table.
+- **Database functions/RPC:** transactional operations and invariants that must execute atomically in PostgreSQL.
+- **Edge Functions:** privileged orchestration, subscription/payment webhooks, invitation workflows, and integrations that require server-side secrets. Do not move every CRUD operation into a function unnecessarily.
+- **Supabase Storage:** private buckets for organization logos, receipts, and attachments; object paths and policies must enforce Organization membership.
+- **Realtime:** optional enhancement for live updates; it must not replace local-first reads or the durable sync protocol.
 
-Do not treat Firestore's client offline cache as a replacement for Sembast.
+Do not put Supabase service-role keys or other privileged secrets in the Flutter application. The app may use the project URL and publishable/anon key with authenticated sessions and correctly configured RLS.
 
-## 6. Suggested backend layout
+## 6. Relational data model direction
 
-```text
-users/{userId}
-organizations/{organizationId}
-  profile
-  settings
-  subscription
-  members/{userId}
-  sites/{siteId}
-  plots/{plotId}
-  crop_seasons/{seasonId}
-  workers/{workerId}
-  attendance/{attendanceId}
-  schedules/{scheduleId}
-  expenses/{expenseId}
-  purchases/{purchaseId}
-  payments/{paymentId}
-  suppliers/{supplierId}
-  customers/{customerId}
-  production/{productionId}
-  sales/{saleId}
-  notifications/{notificationId}
-  audit_logs/{logId}
+Use normalized PostgreSQL tables with UUID primary keys and tenant-aware foreign keys. Core tables include:
 
-subscription_plans/{planId}
-google_account_organizations/{googleUid}
-subscription_payments/{paymentId}
-platform_admins/{userId}
-```
+- `profiles` (linked to Supabase Auth users)
+- `organizations`
+- `organization_members`
+- `organization_owner_identities` (one designated owner identity per Organization)
+- `sites`, `plots`, `crop_seasons`
+- `workers`, `worker_site_assignments`
+- `attendance`, `schedules`
+- `expense_categories`, `expenses`, `suppliers`, `purchases`, `payments`
+- `customers`, `production_records`, `sales`
+- `notifications`, `audit_logs`, `sync_operations`
+- `subscription_plans`, `organization_subscriptions`, `subscription_payments`
 
-This is a logical starting structure, not a deployed schema. Validate query patterns, indexes, costs, and Security Rules before production.
+Use explicit foreign keys, uniqueness constraints, check constraints, and indexes. Each tenant-owned table must include `organization_id`. Add `site_id` and `crop_season_id` where applicable. Avoid duplicating the Organization hierarchy as deeply nested JSON documents.
 
-## 7. Environments
+The detailed entity conventions are in [DATA_MODEL.md](DATA_MODEL.md).
 
-Keep development, staging (if introduced), and production Firebase projects/configuration separate. Never commit service-account private keys, admin credentials, signing secrets, or local environment files. Environment selection must be explicit and testable.
+## 7. Google identity and Organization ownership
 
-## 8. Reliability
+One designated Google Account is linked to each Organization as its owner identity; multiple authorized app users may join the Organization with their own identities. These are separate concepts:
+- Supabase Auth authenticates each app user.
+- `organization_members` authorizes the user in a specific Organization.
+- A unique owner-identity mapping identifies the designated Google owner account.
+- Subscription entitlement belongs to the Organization, not the Google account or individual member.
+
+A user's Google provider identity must not be used as a substitute for Organization membership checks.
+
+## 8. Notifications
+
+Use FCM for push notifications to authorized app users. Keep Firebase configuration and FCM token registration isolated behind a notification provider interface. Do not introduce Firebase Authentication or Firestore solely to send notifications.
+
+Workers without app accounts cannot receive FCM directly. Worker messaging requires a separate SMS/WhatsApp/provider integration and cost assessment.
+
+## 9. Environments and cost control
+
+- Use local Supabase CLI for local development and repeatable database migrations when practical.
+- Keep production data and credentials separate from local development.
+- Avoid a separate always-on hosted staging project until the team needs it.
+- Supabase Free can support development and controlled evaluation, but free projects may pause after a week of low activity and do not include automatic backups. Do not promise production availability or recovery based on the Free tier.
+- Before public/paid launch, budget for a production plan that avoids inactivity pausing and provides appropriate backups. Confirm current plan limits, compute, storage, egress, and backup requirements at that time.
+- Keep FCM as a narrowly scoped notification dependency.
+
+## 10. Reliability
 
 Use stable record IDs, idempotent sync operation IDs, record versions, retry/backoff, conflict states, server timestamps for authoritative cloud events, and observable sync diagnostics. See [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md).
