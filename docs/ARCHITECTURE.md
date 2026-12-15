@@ -139,3 +139,21 @@ Workers without app accounts cannot receive FCM directly. Worker messaging requi
 ## 10. Reliability
 
 Use stable record IDs, idempotent sync operation IDs, record versions, retry/backoff, conflict states, server timestamps for authoritative cloud events, and observable sync diagnostics. See [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md).
+
+## 11. Stage 1 implementation status
+
+Stage 1 (branch `feature/stage-1-foundation`) implements a subset of the layers above. It is **written but not yet verified** by build, analyzer or tests; see [DEVELOPMENT.md](DEVELOPMENT.md).
+
+Actual structure (differs from the proposal in section 3 where noted):
+
+- `lib/app/` — app widget, routes, theme, translations, bindings, startup (`LocalBootstrap`). Replaces the proposed `app/routes|bindings|theme|translations` split with flat files.
+- `lib/config/` — `AppConfig`; deliberately contains no cloud settings.
+- `lib/core/` — errors and UUID/clock helpers only. `auth`, `permissions`, `subscription`, `sync`, `notifications` are not created yet.
+- `lib/database/` — Drift tables, `AppDatabase`, platform connection. See [DATABASE.md](DATABASE.md).
+- `lib/domain/` — `Workspace`, `Farm`, `FarmDraft` and repository contracts. No Flutter, Drift or Supabase imports.
+- `lib/data/repositories/` — Drift implementations. Remote data sources do not exist yet.
+- `lib/features/` — `startup`, `dashboard`, `farms`, `about`.
+
+Not implemented in Stage 1: use-case layer (ADR-014), Supabase/auth, sync queue, entitlements, permissions, notifications, Land/Plot UI.
+
+Offline behaviour: every Stage 1 screen reads from the local repository. No code path in the app uses the network, and no networking package is a dependency. Cloud features will be added behind repository/data-source interfaces so the Free path never depends on Supabase.

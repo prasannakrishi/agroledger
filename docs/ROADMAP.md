@@ -2,6 +2,8 @@
 
 This roadmap establishes data isolation, local-first behavior, and entitlement foundations before expanding business modules. The approved implementation stack is Flutter + GetX + Drift/SQLite + Supabase/PostgreSQL, with FCM isolated for app-user push notifications.
 
+Legend: `[x]` done and verified · `[~]` implemented in code but not yet verified by build/analyze/test · `[ ]` not started.
+
 ## Stage 0 — Repository and product baseline
 - [x] Create project repository.
 - [x] Record product, architecture, data, subscription, and security baseline.
@@ -9,11 +11,13 @@ This roadmap establishes data isolation, local-first behavior, and entitlement f
 - [ ] Confirm final plan pricing, billing, and privacy policies.
 
 ## Stage 1 — Flutter foundation
-- [ ] Create Flutter application and environment configuration.
-- [ ] Configure GetX routing, bindings, theme, and localization.
-- [ ] Establish Clean Architecture and feature-first folder conventions.
-- [ ] Configure Drift/SQLite database, generated code, schema versioning, migrations, and workspace scope.
-- [ ] Add unit-test and static-analysis baseline.
+- [~] Create Flutter application and environment configuration. (`pubspec.yaml`, `lib/`, `AppConfig`; Android/Web folders are generated locally with `flutter create`.)
+- [~] Configure GetX routing, bindings, theme, and localization. (English translation table; Nepali not yet added.)
+- [~] Establish Clean Architecture and feature-first folder conventions.
+- [~] Configure Drift/SQLite database, generated code, schema versioning, migrations, and workspace scope. (Schema v1 and migration-step infrastructure; no upgrade has been exercised yet because there is only one version.)
+- [~] Add unit-test and static-analysis baseline. (Tests written; none have been run.)
+- [ ] Run and record `flutter analyze`, `flutter test`, Web build and Android debug build results.
+- [ ] Add approved logo assets (not yet available, so no logo is integrated).
 
 ## Stage 2 — Local Organization and farm structure
 - [ ] Free local Organization creation without login.

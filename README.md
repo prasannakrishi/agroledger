@@ -68,6 +68,8 @@ Keep local and remote implementations behind repository/data-source interfaces. 
 
 - [Product overview](docs/PRODUCT_OVERVIEW.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Local database](docs/DATABASE.md)
+- [Development guide](docs/DEVELOPMENT.md)
 - [Data model](docs/DATA_MODEL.md)
 - [Subscription plans](docs/SUBSCRIPTION_PLANS.md)
 - [Offline and sync design](docs/OFFLINE_AND_SYNC.md)
@@ -80,7 +82,22 @@ Keep local and remote implementations behind repository/data-source interfaces. 
 
 ## Project status
 
-**Status: Architecture and requirements baseline.** This repository contains the approved product and technical baseline. Application implementation, Supabase project/schema configuration, production RLS policies, subscription billing, notification delivery, and deployment environments must be added and verified in subsequent development stages.
+**Status: Stage 1 foundation written, not yet verified.** The Stage 1 code (offline startup, local Drift database, farm create/view/edit/delete, responsive shell, tests) is on the `feature/stage-1-foundation` branch. It was written in an environment without the Flutter SDK, so it has **not yet been compiled, analyzed or tested**. Follow [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) to generate the platform folders and Drift code and to run `flutter analyze` and `flutter test` before treating Stage 1 as done.
+
+| Area | State |
+|---|---|
+| Local Drift/SQLite database, schema v1, migration infrastructure | Implemented in code, unverified |
+| Offline startup without login, local workspace | Implemented in code, unverified |
+| Farm CRUD (create, list, detail, edit, delete with confirmation) | Implemented in code, unverified |
+| Land and Plot tables | Schema only (no UI or repository until Stage 2) |
+| Android and Web platform folders | Generated locally with `flutter create` (not committed) |
+| Supabase, Google sign-in, sync, subscriptions, FCM | Not implemented (later stages) |
+
+Supabase project/schema configuration, production RLS policies, subscription billing, notification delivery, and deployment environments must be added and verified in subsequent development stages.
+
+## Getting started
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for setup, build, test and Windows/Android Studio instructions.
 
 ## Repository
 

@@ -87,8 +87,33 @@ FCM targets authorized app users. Workers without app accounts require a separat
 
 **Consequences:** Lowest cost does not mean selecting the free tier regardless of reliability. Production budget and backup/restore objectives must be confirmed before launch.
 
+## ADR-013 — Stage 1 local domain hierarchy: Workspace → Farm → Land → Plot
+**Status:** Accepted for Stage 1 — 2026-12-16 (instruction from the project owner)
+
+**Context:** The earlier documents describe `Organization → Site → Plot`, while the project owner's Stage 1 instruction specifies the approved hierarchy `Farm → Land → Plot` and says not to introduce incompatible domain models or artificial Free-plan limits.
+
+**Decision:**
+- The local schema uses `Workspace → Farm → Land → Plot`. A Workspace is the local data scope and the local stand-in for the future Organization; it is created automatically on first launch without login.
+- "Farm" is the term used for what other documents call a Site/Farm. The Land level sits between Farm and Plot.
+- Stage 1 enforces no plan limits (no site, season or worker caps).
+
+**Consequences:** `DATA_MODEL.md`, `SUBSCRIPTION_PLANS.md` and ADR-007 still describe Site-based entities and Free limits. They are intentionally unchanged and must be reconciled by the owner before Stage 2/Stage 7 (open decision below). Mapping Workspace to a cloud Organization is a Stage 4–6 design task.
+
+## ADR-014 — Stage 1 engineering choices
+**Status:** Accepted for Stage 1 — 2026-12-16
+
+- **GetX is kept** for routing, bindings and state, as the README already approves it. No second state-management library is added.
+- **No use-case layer yet.** Controllers call domain repository contracts directly because Stage 1 has no workflow spanning several repositories. Use cases are introduced when a workflow needs them (for example sync or financial operations). This is a deliberate, documented deviation from the "controllers call use cases" guideline.
+- **Soft delete.** Farms (and their land/plots) are marked with `deletedAt` instead of being removed, consistent with the sync and audit direction in `OFFLINE_AND_SYNC.md`. The app offers no restore yet.
+- **Localization** uses the GetX translation table (English only in Stage 1) so no code generation is required.
+- **Web persistence** uses Drift's WASM/web-worker support through `drift_flutter`; it needs `sqlite3.wasm` and `drift_worker.js` in `web/` (see `DEVELOPMENT.md`). Android is the primary platform.
+- **Generated artifacts are not committed:** `*.g.dart` (Drift) and the `android/`/`web/` platform folders are generated locally (`build_runner`, `flutter create`).
+- **No cloud code.** No Supabase, Firebase or networking dependency exists in Stage 1.
+
 ## Open decisions
 
+- Reconcile Site-based documents and the Free-plan limits in ADR-007 with ADR-013 and the owner's "no artificial Free-plan limitations" instruction.
+- Final Android application ID / organisation prefix (Stage 1 documentation uses `com.prasannagro` as a placeholder).
 - Subscription prices, billing interval, gateway, taxes, refunds, grace period.
 - Final meaning and detailed scope of Pro basic reminders.
 - Storage quotas and retention policy.
