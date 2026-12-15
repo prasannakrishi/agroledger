@@ -8,9 +8,9 @@ This document records confirmed product and architecture decisions. New decision
 Free, Pro, and Max use one Flutter application and one codebase. Feature availability is entitlement-driven.
 
 ## ADR-002 — Offline-first local database
-**Status:** Accepted
+**Status:** Superseded by ADR-011
 
-Sembast is the primary local database for all plans. Local reads and writes remain the normal application path. Firestore is the paid cloud synchronization backend, not the primary UI data source. Drift is not part of the initial design.
+The initial Sembast choice is replaced by Drift + SQLite. Local reads and writes remain the normal application path for all plans. The local database is not a cloud cache; it is the primary operational database on each device.
 
 ## ADR-003 — Free use without login
 **Status:** Accepted
@@ -47,14 +47,45 @@ Historical/archived data is retained and does not count as active where stated.
 Max supports unlimited planning/schedule items within the limit of 15 active Crop Seasons. It does not currently mean unlimited active Crop Seasons.
 
 ## ADR-009 — Backend-enforced tenant security
-**Status:** Accepted
+**Status:** Accepted; implementation target updated by ADR-011
 
-Organization membership, role permissions, subscription entitlements, and plan limits must be enforced by Firestore Security Rules and trusted backend functions. Client-only checks are insufficient.
+Organization membership, role permissions, subscription entitlements, and plan limits must be enforced by PostgreSQL RLS, database constraints/functions, and trusted Supabase Edge Functions where required. Client-only checks are insufficient.
 
 ## ADR-010 — Worker notification channel
 **Status:** Accepted constraint
 
 FCM targets authorized app users. Workers without app accounts require a separately integrated external channel such as SMS; this may incur additional cost.
+
+## ADR-011 — Drift + SQLite local database and Supabase cloud backend
+**Status:** Accepted — 2026-12-15
+
+**Context:** AgroLedger has relational farm, worker, crop-season, attendance, purchasing, payment, production, and sales data. It must work fully offline and support paid multi-device synchronization. The initial Sembast + Firebase proposal was reconsidered before application implementation.
+
+**Decision:**
+- Drift + SQLite is the only primary local business-data database for all plans.
+- Supabase Auth provides Google OAuth authentication for paid cloud access.
+- Supabase PostgreSQL is the shared cloud database.
+- PostgreSQL RLS, constraints, transactions, and trusted functions/Edge Functions enforce tenant security and privileged business rules.
+- Supabase Storage handles private files and attachments.
+- FCM remains the push-notification provider for authorized app users only.
+- Firebase Auth and Firestore are not part of the approved stack.
+
+**Consequences:** Local and cloud schemas require separate migrations. Repository interfaces must isolate Drift and Supabase. Cloud writes must be safe to retry and tenant-scoped. RLS and database security tests are mandatory before production.
+
+## ADR-012 — Lowest total operating cost is the primary technology priority
+**Status:** Accepted — 2026-12-15
+
+**Context:** The architecture should minimize recurring infrastructure and operational cost without compromising offline operation, tenant isolation, financial integrity, or reasonable production reliability.
+
+**Decision:**
+- Prefer local development with Supabase CLI and avoid always-on hosted environments until needed.
+- Use the Supabase Free tier for development and controlled evaluation only, with its limits and inactivity-pause risk understood.
+- Before public/paid cloud launch, choose a production tier with suitable availability and backups; do not rely on a pausable free project for customer-critical service.
+- Avoid unnecessary services, duplicate environments, excessive polling, oversized uploads, and premature third-party integrations.
+- Measure actual database, compute, storage, egress, backup, and messaging usage before selecting or changing paid infrastructure.
+- Keep the backend provider behind repository/data-source boundaries to preserve future migration options.
+
+**Consequences:** Lowest cost does not mean selecting the free tier regardless of reliability. Production budget and backup/restore objectives must be confirmed before launch.
 
 ## Open decisions
 
@@ -63,5 +94,7 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Storage quotas and retention policy.
 - Organization invitation and account recovery flows.
 - Whether one authenticated member may belong to multiple Organizations.
-- Final cloud schema, indexes, conflict policy per entity, and data export/deletion policy.
+- Detailed PostgreSQL schema, indexes, RLS policies, conflict policy per entity, and data export/deletion policy.
+- Production hosting tier, backup retention, recovery objectives, and cost budget.
+- Whether a separate hosted staging environment is justified.
 - Web/desktop platform delivery timing.
