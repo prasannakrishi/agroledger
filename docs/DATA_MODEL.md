@@ -6,58 +6,82 @@
 
 Workers are Organization-scoped and may be assigned to more than one Site. A Crop Season belongs to an Organization and Site; plot assignments may be one-to-many depending on the crop workflow.
 
-## 2. Common record metadata
+The cloud model uses normalized PostgreSQL tables and foreign keys. The local Drift/SQLite schema mirrors the business entities needed for offline operation, with local-only sync metadata kept separate where appropriate.
 
-Business records should use the following fields where applicable:
+## 2. PostgreSQL table conventions
+
+- Use UUID primary keys for cloud entities. Generate stable client-side UUIDs before local save so the same ID is retained during synchronization.
+- Every Organization-owned table must have a non-null `organization_id`.
+- Use tenant-aware foreign keys and constraints so related records cannot accidentally cross Organizations.
+- Add nullable `site_id`, `plot_id`, and `crop_season_id` only where the entity's scope requires them.
+- Use `timestamptz` for persisted instants and retain local business date/time/timezone where farm operations require calendar semantics.
+- Use `numeric(p,s)` or integer minor units for money; define currency and rounding rules. Never use floating-point for financial amounts.
+- Use explicit indexes for common filters and joins; validate indexes against actual query plans and usage.
+- Enable RLS on all tenant tables exposed to the client API.
+
+## 3. Common record metadata
+
+Business records should use these fields where applicable:
 
 | Field | Purpose |
 |---|---|
-| `id` | Stable unique record identifier |
-| `organizationId` | Owning Organization; required for tenant-owned records |
-| `siteId` | Related Site; nullable for organization-wide records |
-| `plotId` | Related Plot; nullable where not relevant |
-| `cropSeasonId` | Related Crop Season; nullable where not relevant |
-| `createdAt` | Creation timestamp |
-| `updatedAt` | Last modification timestamp |
-| `createdBy` | Creating app user or local actor |
-| `updatedBy` | Last modifying actor |
+| `id` | Stable UUID primary key |
+| `organization_id` | Owning Organization; required for tenant-owned records |
+| `site_id` | Related Site; nullable for organization-wide records |
+| `plot_id` | Related Plot; nullable where not relevant |
+| `crop_season_id` | Related Crop Season; nullable where not relevant |
+| `created_at` | Creation timestamp |
+| `updated_at` | Last modification timestamp |
+| `created_by` | Creating app user or local actor reference |
+| `updated_by` | Last modifying actor |
 | `version` | Monotonic or otherwise well-defined record version |
-| `isDeleted` | Soft-delete marker where applicable |
+| `deleted_at` | Nullable soft-delete timestamp for synchronized records |
 
-Use consistent field naming and UTC timestamps for persisted instants. Keep the user's intended local date/time and timezone context for date-based farm operations where necessary.
+Local Drift tables may use Dart-style field names if mapping is explicit and consistent. Keep server-generated audit timestamps authoritative for cloud operations.
 
-## 3. Core entities
+## 4. Core relational entities
 
-- Organization: legal/business profile, preferences, owner identity, subscription reference.
-- Member: authenticated user membership, role, permissions, status, assigned Sites.
-- Site: farm/location metadata and status.
-- Plot: field boundary/area/identifier and parent Site.
-- Crop Season: crop, variety, dates, status, Site/Plot links, targets and plans.
-- Worker: personal/contact and employment details, active/archive status, Site assignments.
-- Attendance: worker, work date, attendance status, work/shift details, wage calculation references.
-- Schedule: planned operation, date/time, Site/Plot, assigned app user, workers, status, actual completion.
-- Expense: category, amount, date, payee/reference, attachments and accounting status.
-- Purchase: supplier, items, quantities, gross/paid/outstanding amounts.
-- Payment: cash/bank/payment transaction and the payable/receivable it settles.
-- Supplier and Customer: Organization-owned contact and account records.
-- Production: crop/season, quantity, quality, unit, date, storage/location.
-- Sale: customer, product/production reference, quantity, rate, total and settlement status.
-- Audit Log: sensitive changes and financial actions.
+- **profiles:** app-user profile linked to Supabase Auth user ID.
+- **organizations:** business profile, preferences, designated owner identity, and subscription relationship.
+- **organization_members:** user-to-Organization membership, role, capabilities, status, and assigned scope.
+- **organization_owner_identities:** unique mapping for the single designated Google owner identity per Organization.
+- **sites / plots:** farm locations and field subdivisions.
+- **crop_seasons:** crop, variety, dates, status, Site/Plot links, targets, and plans.
+- **workers:** Organization-owned worker records, active/archive status, and contact details.
+- **worker_site_assignments:** many-to-many assignment of workers to Sites.
+- **attendance:** worker, work date, attendance status, shift/work details, and wage calculation references.
+- **schedules:** planned operation, date/time, Site/Plot, assigned app user, worker assignments, status, and actual completion.
+- **expenses:** category, amount, date, payee/reference, attachments, and accounting status.
+- **purchases:** supplier, items, quantities, gross/paid/outstanding amounts.
+- **payments:** cash/bank/payment transaction and the payable/receivable it settles.
+- **suppliers / customers:** Organization-owned contact and account records.
+- **production_records:** crop/season, quantity, quality, unit, date, and storage/location.
+- **sales:** customer, product/production reference, quantity, rate, total, and settlement status.
+- **audit_logs:** sensitive changes and financial actions.
+- **sync_operations:** optional server-side idempotency records for operations that require deduplication.
 
-## 4. Financial integrity
+Workers are records, not authentication users. Do not create Supabase Auth accounts for workers by default.
+
+## 5. Financial integrity
 
 Keep purchases/expenses distinct from payments. Example: a purchase of NPR 50,000 with NPR 30,000 paid leaves NPR 20,000 outstanding. A payment reduces the relevant payable; it does not rewrite the original purchase amount.
 
 Attendance may generate labor payable according to wage settings. Payment entries settle liabilities and must preserve the original attendance and wage calculation history.
 
-For synchronized financial records, prefer reversal/adjustment entries or auditable soft deletion over destructive hard deletion.
+For synchronized financial records, prefer reversal/adjustment entries or auditable soft deletion over destructive hard deletion. Use database transactions for multi-row financial operations.
 
-## 5. Identity and ownership
+## 6. Identity and ownership
 
-A worker record is not an authentication identity. App users and Organization memberships are separate concepts. Use stable cloud IDs and stable local IDs with an explicit mapping when records are synchronized.
+A worker record is not an authentication identity. App users and Organization memberships are separate concepts. The Supabase Auth user UUID is the canonical cloud actor identity. Keep a mapping between stable local IDs and cloud IDs only where needed; preferably create client UUIDs that remain identical in both stores.
 
 Never rely on a display sequence or human-readable number as the database primary key.
 
-## 6. Validation
+## 7. Local versus cloud schema
 
-Before implementation, define required fields, units, decimal precision, currency behavior, date semantics, referential integrity, deletion behavior, and offline conflict policy for each entity. Enforce critical invariants in trusted backend code for cloud writes.
+Drift/SQLite is optimized for local queries, offline transactions, and sync metadata. PostgreSQL is the authoritative shared cloud store for paid Organizations. Keep entity meaning and stable IDs consistent, but local-only columns (sync state, retry counters, local workspace key) do not need to exist in cloud business tables.
+
+Do not assume SQLite and PostgreSQL have identical SQL types or migration behavior. Maintain separate, tested migration paths.
+
+## 8. Validation
+
+Before implementation, define required fields, units, decimal precision, currency behavior, date semantics, referential integrity, deletion behavior, and offline conflict policy for each entity. Enforce critical invariants with PostgreSQL constraints, RLS, and trusted backend functions where appropriate.
