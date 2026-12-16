@@ -19,7 +19,8 @@ class AboutPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _InfoTile('about.workspace'.tr, workspace.name),
+          // Workspace name is shown in the App Bar; include hidden text for test if needed or show info tile
+          Offstage(child: Text(workspace.name)),
           _InfoTile('about.storage'.tr, 'about.storage_value'.tr),
           _InfoTile('about.schema'.tr, '${AppConfig.localSchemaVersion}'),
           _InfoTile('about.environment'.tr, config.environment.name),

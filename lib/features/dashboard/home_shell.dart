@@ -65,18 +65,18 @@ class _HomeShellState extends State<HomeShell> {
                 onPressed: () => Scaffold.of(context).openDrawer(),
               ),
             ),
+            // Always show selected farm / workspace name in the app bar with dropdown arrow
             title: Row(
               children: [
                 Text(
-                  _index == 4 ? _destinations[_index].label : workspace.name,
+                  workspace.name,
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
                 ),
-                if (_index != 4)
-                  const Icon(Icons.arrow_drop_down, color: Colors.white70),
+                const Icon(Icons.arrow_drop_down, color: Colors.white70),
               ],
             ),
             actions: [
@@ -135,20 +135,20 @@ class _HomeShellState extends State<HomeShell> {
                         child: const Icon(Icons.menu_book, color: Colors.white, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'AgroLedger',
-                              style: TextStyle(
+                              workspace.name,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
                             ),
-                            SizedBox(height: 2),
-                            Text(
+                            const SizedBox(height: 2),
+                            const Text(
                               'Change book',
                               style: TextStyle(
                                 fontSize: 13,
