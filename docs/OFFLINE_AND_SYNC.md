@@ -2,7 +2,7 @@
 
 ## 1. Source of truth
 
-Drift + SQLite is the primary local application database for Free, Pro, and Max. Screens read from local repositories. All user changes are persisted locally first; paid cloud synchronization runs as a background process.
+Drift + SQLite is the primary local application database for Free, Basic, Pro, Max, and Ultra. Screens read from local repositories. All user changes are persisted locally first; paid cloud synchronization runs as a background process.
 
 Free users remain fully local and do not need to sign in. Supabase/PostgreSQL is the shared cloud source for paid Organizations, but it must not replace the local-first application workflow.
 
@@ -52,7 +52,7 @@ Separate local workspaces by environment, authenticated user/local owner, and Or
 ## 8. Subscription interaction
 
 - Free: local operations only; no cloud queue processing.
-- Pro/Max active: local-first writes plus cloud sync.
+- Basic/Pro/Max/Ultra active: local-first writes plus cloud sync.
 - Expired/downgraded: retain local data; stop disallowed cloud writes and preserve queued operations for a clearly defined later recovery policy.
 - A plan upgrade should resume eligible synchronization without duplicating records.
 
@@ -61,3 +61,16 @@ Separate local workspaces by environment, authenticated user/local owner, and Or
 Provide visible sync state, last successful sync time, pending/failed/conflict counts, retry controls, and diagnostic logs that avoid exposing secrets or unnecessary personal data.
 
 Test SQLite transaction rollback, offline startup, airplane mode, reconnect, duplicate replay, partial server failure, app restart during sync, account switching, Organization switching, subscription expiry, and schema migration. Verify both local Drift migrations and PostgreSQL migrations independently.
+
+## 10. App setup persistence
+The guided first-run setup is a local workflow and must be fully usable without internet, authentication refresh, or cloud availability.
+
+- Persist each completed step/draft locally as the user proceeds.
+- Persist current step, completed/skipped step IDs, workspace type, and setup schema version.
+- Resume the last incomplete step after app restart.
+- Use a transaction when finalizing workspace creation and marking setup complete so partial initialization cannot leave duplicate or unusable workspaces.
+- Make completion idempotent; retrying after an interrupted launch must open the existing completed workspace rather than create another.
+- Do not enqueue cloud sync for Free/local-only users. Paid sync may later synchronize eligible workspace configuration through the normal repository/sync pipeline.
+- Keep deferred Google Maps/GPS and employee configuration out of the current local setup flow.
+
+See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).

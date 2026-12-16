@@ -6,7 +6,7 @@
 - Use Drift + SQLite as the only primary local business-data database.
 - Use Supabase as the cloud backend; do not introduce Firebase Auth or Firestore without a new accepted architecture decision.
 - Keep Firebase Cloud Messaging isolated as the approved push-notification provider.
-- Keep one Flutter app and one codebase for Free, Pro, and Max.
+- Keep one Flutter app and one codebase for Free, Basic, Pro, Max, and Ultra.
 - Preserve Organization and workspace isolation from the first implementation.
 - Prefer small, reviewable, file-by-file changes.
 - Do not perform unrelated refactors while implementing a feature or bug fix.
@@ -69,3 +69,13 @@
 ## 8. Documentation
 
 Update the relevant document whenever a confirmed architecture, schema, entitlement, or workflow decision changes. Mark unresolved decisions as open; do not turn assumptions into approved requirements.
+
+## 9. App setup and reusable form components
+- Implement the first-run wizard as a feature module with separate presentation, domain, and data responsibilities.
+- Build reusable, configurable form widgets (text, numeric, searchable select, multi-select, address cascade, measurement-with-unit, date range, review section, and step navigation). Widgets must not own business rules or database access.
+- Drive agricultural activity categories and activity-specific fields from versioned configuration/schema definitions rather than large conditional widgets or hardcoded screen-specific logic.
+- Reuse signup-owned profile fields; do not duplicate them in setup forms.
+- Keep Nepal address data in a maintained local dataset/reference catalogue so address selection works offline.
+- Select measurement units at each measurement entry. Preserve both entered value and unit code.
+- Persist setup progress locally and test app-restart resume, partial form validation, migration, and idempotent completion.
+- Do not add Google Maps/GPS or employee/headcount setup fields to the current local wizard.
