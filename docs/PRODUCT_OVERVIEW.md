@@ -49,3 +49,8 @@ Workers are maintained as operational records. A worker does not need an AgroLed
 ## 6. Platforms and language
 
 Initial delivery target: Flutter Android. Keep architecture compatible with future web/desktop expansion where practical. The user interface should support English and Nepali localization; language preference is stored per app user/device profile as appropriate.
+
+## 7. First-run workspace setup
+After signup, users complete a guided setup for either a Personal Farm or Organization. Signup-captured details are reused and are not requested again. The current local wizard is Nepal-only and includes categorized multi-select agricultural activities, activity-dependent farm configuration, Nepal address fields, total area and entry-specific units, currency (NPR default but selectable), optional fiscal-year dates, multi-select payment methods, and regional preferences. It works offline and saves progress locally.
+
+Google Maps/GPS field marking and employee/headcount configuration are not part of the current local setup. They are deferred to a future online/subscription-enabled organization setup. See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
