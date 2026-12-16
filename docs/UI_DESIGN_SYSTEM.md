@@ -103,3 +103,24 @@ A UI implementation is acceptable when:
 ## Status
 
 The visual direction and design principles are approved product requirements. Exact token values and component behavior may be refined during implementation and device testing without changing the overall direction.
+
+
+## Approved dashboard and Party interaction patterns
+
+### Dashboard context
+- Show the Farm name and currently selected Season in the dashboard header.
+- The Season name has a dropdown affordance that opens the available season list; selecting an item changes the active season context.
+- Use **Operations** as the generic operations-area label instead of **My Crop**, since a workspace may manage non-crop activities.
+- Keep the visual treatment consistent with the existing glass/solid-surface rules; the season selector must remain clear and usable over the dashboard background.
+
+### Party screen
+- Page title: **Parties**.
+- Place the Add (+) action at the top-right of the app bar, adjacent to the Notifications icon.
+- Add (+) opens **Create New Party** and **Import from Contacts**.
+- Provide search, All / Income / Expenses tabs, and a filter control.
+- Use compact, readable Party rows with a clear display name, role labels, and navigation affordance.
+- Use solid or nearly opaque surfaces for the Party list, filters, contact picker, and financial values; do not place dense contact lists on blurred glass.
+- Filter options: Role, Transaction type, Status, and Balance. Do not show a Season filter.
+- In entry forms, Party selection should support existing Party search, contact selection/import, and inline Party creation without disrupting the current entry.
+
+Detailed screen and behavior specifications: [PARTY_MANAGEMENT_SPEC.md](PARTY_MANAGEMENT_SPEC.md) and [DASHBOARD_AND_SEASON_SPEC.md](DASHBOARD_AND_SEASON_SPEC.md).
