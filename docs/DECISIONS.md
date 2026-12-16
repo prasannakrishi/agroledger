@@ -175,6 +175,35 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - This deferral does not remove separately planned worker records, attendance, or workforce-management modules.
 - Update this ADR and APP_SETUP_SPEC.md if approved setup requirements change.
 
+## ADR-018 — Unified Party, contact integration, and production-cycle UI design
+**Status:** Accepted — 2026-12-16
+
+**Context:** Party records are used across income, expenses, workforce, suppliers, customers, and other operational relationships. The app must remain local-first, support non-crop production activities, and avoid duplicate contact/account records.
+
+**Decision:**
+- Use one shared Party master record with multiple roles. Initial roles: Customer, Supplier, Employee, Worker, Contractor, Service Provider, Landowner, Other.
+- Employee and Worker are separate roles/classifications. Employee represents regular staff; Worker represents daily/hourly/job-based labour.
+- A Party may hold multiple roles simultaneously; do not create separate Customer and Supplier records for the same person/business.
+- Local/Free contact import uses Android device contacts. Pro/paid Google Contacts integration is entitlement-gated and requires explicit Google Contacts authorization; Google sign-in alone does not grant contact access.
+- Imported contacts become local Party records and remain usable offline. Match existing Parties before creating a new one; do not overwrite manually maintained fields silently.
+- Income/Expense forms support selecting an existing Party, importing a contact, or creating a Party inline.
+- Party screen has All, Income, and Expenses tabs. A Party appears in each transaction tab where it has at least one matching transaction; no-transaction Parties remain in All.
+- Party filters cover Role, Transaction type, Status, and Balance. There is no Season-wise Party filter.
+- Party screen has an Add (+) action in the top-right app bar near Notifications, offering Create New Party and Import from Contacts.
+- Dashboard header shows the Farm name and selected active Season with a dropdown. Selecting a season changes the season context.
+- Use Operations, not My Crop, as the generic operations-area label so the app supports crop, aquaculture, dairy, livestock, poultry, orchard, and other activity types.
+- Model a Season as a production/operational cycle. Crop production begins with the first production operation (such as land preparation or nursery/seed sowing) and continues through harvest and bringing produce into farm custody. Sales and income may continue after production work is complete and remain associated with that cycle.
+- Shared financial capabilities (income, expenses, payments, receivables, payables, inventory where applicable, production, sales, reports) are reusable across production types.
+- Income top-level categories are Sales, Subsidy, and Other.
+- Expense continues to use the existing approved 23-category catalogue; do not invent or rename missing entries during documentation updates.
+- No Season-wise filter is added to Party Management.
+
+**Consequences:**
+- Party identity and role-specific details must be modeled separately; transactions reference stable Party IDs.
+- Existing separate supplier/customer concepts must be reconciled to Party + role without losing transaction history.
+- Contact permissions and Google scopes are optional integrations, never prerequisites for local operation.
+- See `PARTY_MANAGEMENT_SPEC.md`, `DASHBOARD_AND_SEASON_SPEC.md`, and `FINANCIAL_CATEGORIES_SPEC.md` for the detailed specifications.
+
 ## Open decisions
 
 - Reconcile ADR-007 (former Free/Pro/Max numeric limits) with the four-tier model: `SUBSCRIPTION_PLANS.md` states those numbers are not approved for Basic/Pro/Max/Ultra, and the owner has asked for no artificial Free-plan limitations.
