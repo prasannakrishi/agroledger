@@ -7,9 +7,11 @@ import '../features/farms/farm_detail_page.dart';
 import '../features/farms/farm_form_page.dart';
 import '../features/startup/splash_binding.dart';
 import '../features/startup/splash_page.dart';
+import '../features/startup/startup_language_page.dart';
 
 abstract final class Routes {
   static const String splash = '/';
+  static const String startup = '/startup';
   static const String home = '/home';
   static const String farmNew = '/farms/new';
   static const String farmDetail = '/farms/:id';
@@ -26,6 +28,10 @@ abstract final class AppPages {
       name: Routes.splash,
       page: () => const SplashPage(),
       binding: SplashBinding(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.startup,
+      page: () => const StartupLanguagePage(),
     ),
     GetPage<dynamic>(
       name: Routes.home,

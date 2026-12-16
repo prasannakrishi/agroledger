@@ -26,15 +26,16 @@ class SplashPage extends GetView<BootstrapController> {
               children: [
                 Image.asset(
                   'assets/branding/agroLedgerBanner.png',
-                  width: 220,
+                  width: 300,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 16),
+                //const SizedBox(height: 6),
                 Text('app.tagline'.tr, style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 32),
-                const CircularProgressIndicator(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Text('splash.loading'.tr),
+                const SizedBox(height: 10),
+                const CircularProgressIndicator(),
+
               ],
             ),
           );
