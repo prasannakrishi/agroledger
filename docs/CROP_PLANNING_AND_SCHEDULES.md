@@ -46,4 +46,4 @@ Do not send pesticide or other safety-critical instructions without appropriate 
 
 ## 5. Planning limits
 
-Plan limits apply to active Crop Seasons. The current Max baseline is 15 active seasons with unlimited planning/schedule items within those seasons. This interpretation must be reflected consistently in UI copy and backend entitlement checks.
+Plan limits apply to active Crop Seasons. Active Crop Season and schedule-item quotas are not yet approved for the Basic/Pro/Max/Ultra plans. Keep limits backend-configurable and do not hardcode the former 15-season Max proposal. Enforce only approved entitlements once finalized.
