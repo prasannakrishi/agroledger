@@ -139,3 +139,18 @@ Workers without app accounts cannot receive FCM directly. Worker messaging requi
 ## 10. Reliability
 
 Use stable record IDs, idempotent sync operation IDs, record versions, retry/backoff, conflict states, server timestamps for authoritative cloud events, and observable sync diagnostics. See [OFFLINE_AND_SYNC.md](OFFLINE_AND_SYNC.md).
+
+## 11. Guided App Setup architecture (approved 2026-12-16)
+The first-run experience is a dedicated, feature-first app_setup flow that creates and configures a local workspace without requiring internet or cloud authentication. It must use the existing local database and repository boundaries; setup completion and draft progress are persisted locally.
+
+- Support both Personal Farm and Organization workspace types.
+- Reuse profile and organization details already collected during signup. Do not duplicate those fields in setup forms.
+- Country is fixed to Nepal (NP) in the current local product. Use Nepal-specific Province → District → Municipality/Rural Municipality → Ward address selection.
+- Collect agricultural activity categories using multi-select. The selected activities determine which farm configuration sections/fields are presented in the following step.
+- Current local setup supports farm/field configuration and area values, but does not include Google Maps, GPS/polygon marking, or employee/headcount configuration.
+- Currency is selectable with NPR as the default. Fiscal-year start/end is optional. Payment methods are multi-select. Do not add financial-tracking-mode or tax-tracking setup fields.
+- Nepali date/time presentation is the initial default. Number formatting follows the selected UI language automatically; do not expose a separate number-format field.
+- Measurement units are selected alongside each relevant measurement entry, not forced through a single global land/weight/volume unit preference.
+- Keep future online/subscription setup extensible for Google Maps/GPS field marking and employee configuration without exposing these controls in the current local wizard.
+
+The detailed screen sequence, field rules, validation, and persistence requirements are authoritative in [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
