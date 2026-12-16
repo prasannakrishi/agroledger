@@ -87,3 +87,19 @@ Do not assume SQLite and PostgreSQL have identical SQL types or migration behavi
 ## 8. Validation
 
 Before implementation, define required fields, units, decimal precision, currency behavior, date semantics, referential integrity, deletion behavior, and offline conflict policy for each entity. Enforce critical invariants with PostgreSQL constraints, RLS, and trusted backend functions where appropriate.
+
+## 9. App setup and workspace configuration
+The setup model supports the approved guided local wizard without duplicating signup data.
+
+- Signup-owned user/profile fields remain canonical; setup must not create duplicate owner name, mobile, organization name, registration number, or other already-captured profile fields.
+- A workspace has type personal_farm or organization and a stable local UUID. Store the fixed current country code NP.
+- Store Nepal address components using stable codes/IDs where available: province, district, municipality/rural municipality, ward, and optional local address.
+- Store selected activity category IDs and activity IDs as normalized workspace configuration. Catalogue entries are configuration-driven, localized, versioned, and extensible.
+- Store activity-specific farm configuration separately so the next step can render fields from selected activity definitions.
+- Store each area/measurement as numeric value plus its own unit code. Preserve the original value and unit; an optional normalized value may support calculations. Do not impose a global land/weight/volume unit.
+- Store currency code per workspace, default NPR but selectable. Fiscal-year start/end are optional and validated as a coherent range.
+- Store accepted payment method codes as a collection.
+- Regional preferences store selected language and Nepali date/time defaults. Number formatting is derived from selected language, not a separate field.
+- Do not add current-local-setup fields for map coordinates/polygons or employee/headcount breakdown. These are future online/subscription setup extensions.
+
+Setup progress is local and resumable. Workspace creation and completion must be idempotent. See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
