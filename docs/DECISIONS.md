@@ -3,9 +3,9 @@
 This document records confirmed product and architecture decisions. New decisions should include context, decision, consequences, and date.
 
 ## ADR-001 — One application for all plans
-**Status:** Accepted
+**Status:** Accepted (scope clarified by ADR-013)
 
-Free, Pro, and Max use one Flutter application and one codebase. Feature availability is entitlement-driven.
+Free, Basic, Pro, Max, and Ultra use one Flutter application and one codebase. Feature availability is entitlement-driven.
 
 ## ADR-002 — Offline-first local database
 **Status:** Superseded by ADR-011
@@ -33,18 +33,20 @@ Each Organization has one designated owner Google identity. Multiple authorized 
 Workers are Organization-scoped records and can be assigned to multiple Sites. Only active workers count against the active-worker plan limit.
 
 ## ADR-007 — Initial plan limits
-**Status:** Accepted baseline
+**Status:** Superseded by ADR-013; historical proposal only
+
+The earlier Free/Pro/Max numeric limits below are not current approved entitlements. Do not implement or market them as active quotas:
 
 - Free: 1 local Organization, 1 Site, 1 active Crop Season, 10 active Workers.
 - Pro: 1 Organization, 3 Sites, 5 active Crop Seasons, 100 active Workers.
 - Max: 1 Organization, 10 Sites, 15 active Crop Seasons, 500 active Workers.
 
-Historical/archived data is retained and does not count as active where stated.
+Current Basic/Pro/Max/Ultra quotas remain unapproved and must be configurable in backend data when approved. Historical/archived data retention remains required.
 
 ## ADR-008 — Max unlimited planning interpretation
-**Status:** Accepted interpretation; commercial copy should be confirmed
+**Status:** Superseded by ADR-013 pending approved quotas
 
-Max supports unlimited planning/schedule items within the limit of 15 active Crop Seasons. It does not currently mean unlimited active Crop Seasons.
+The former interpretation of unlimited planning/schedule items within 15 active Crop Seasons is historical only. Do not hardcode the 15-season quota or describe it as an approved current limit. Current plan quotas and counting rules remain open.
 
 ## ADR-009 — Backend-enforced tenant security
 **Status:** Accepted; implementation target updated by ADR-011
