@@ -6,7 +6,7 @@
 - Use Drift + SQLite as the only primary local business-data database.
 - Use Supabase as the cloud backend; do not introduce Firebase Auth or Firestore without a new accepted architecture decision.
 - Keep Firebase Cloud Messaging isolated as the approved push-notification provider.
-- Keep one Flutter app and one codebase for Free, Pro, and Max.
+- Keep one Flutter app and one codebase for Free, Basic, Pro, Max, and Ultra.
 - Preserve Organization and workspace isolation from the first implementation.
 - Prefer small, reviewable, file-by-file changes.
 - Do not perform unrelated refactors while implementing a feature or bug fix.
