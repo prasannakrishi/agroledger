@@ -61,3 +61,14 @@ Separate local workspaces by environment, authenticated user/local owner, and Or
 Provide visible sync state, last successful sync time, pending/failed/conflict counts, retry controls, and diagnostic logs that avoid exposing secrets or unnecessary personal data.
 
 Test SQLite transaction rollback, offline startup, airplane mode, reconnect, duplicate replay, partial server failure, app restart during sync, account switching, Organization switching, subscription expiry, and schema migration. Verify both local Drift migrations and PostgreSQL migrations independently.
+
+## 10. App setup persistence
+The guided first-run setup is fully local and must work without internet, cloud authentication, or a network connection.
+
+- Persist the draft and progress after each step, including current step, completed step IDs, workspace type, draft values, and setup schema version.
+- Resume the last incomplete step after app restart.
+- Finalize workspace creation and setup completion transactionally and idempotently; retrying must not create duplicate workspaces.
+- Free/local-only users do not enqueue cloud sync. Paid cloud sync may later synchronize eligible workspace configuration through the established repository/sync pipeline.
+- Keep deferred Google Maps/GPS and employee configuration out of the current local setup.
+
+See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
