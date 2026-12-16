@@ -23,7 +23,7 @@ void main() {
   test('creates every Stage 1 table', () async {
     final rows = await db
         .customSelect(
-          "SELECT name FROM sqlite_master "
+          'SELECT name FROM sqlite_master '
           "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
         )
         .get();

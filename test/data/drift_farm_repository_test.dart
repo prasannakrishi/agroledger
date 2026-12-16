@@ -3,7 +3,7 @@ import 'package:agroledger/data/repositories/drift_farm_repository.dart';
 import 'package:agroledger/data/repositories/drift_workspace_repository.dart';
 import 'package:agroledger/database/app_database.dart';
 import 'package:agroledger/domain/entities/farm.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

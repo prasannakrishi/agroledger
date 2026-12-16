@@ -51,6 +51,11 @@ class Farms extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (workspace_id) REFERENCES workspaces (id)',
+      ];
 }
 
 /// Schema only in Stage 1: no UI or repository yet (planned for Stage 2).
@@ -73,6 +78,12 @@ class Lands extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (workspace_id) REFERENCES workspaces (id)',
+        'FOREIGN KEY (farm_id) REFERENCES farms (id)',
+      ];
 }
 
 /// Schema only in Stage 1: no UI or repository yet (planned for Stage 2).
@@ -92,4 +103,10 @@ class Plots extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (workspace_id) REFERENCES workspaces (id)',
+        'FOREIGN KEY (land_id) REFERENCES lands (id)',
+      ];
 }
