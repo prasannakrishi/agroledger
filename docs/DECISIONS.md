@@ -98,3 +98,26 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Production hosting tier, backup retention, recovery objectives, and cost budget.
 - Whether a separate hosted staging environment is justified.
 - Web/desktop platform delivery timing.
+
+
+## ADR-013 — Four-tier subscription development sequence
+**Status:** Accepted — 2026-12-16
+
+**Context:** The product needs staged delivery so the core farm-management application is completed before advanced automation and enterprise capabilities are built.
+
+**Decision:**
+- Keep a Free local-only edition without mandatory login.
+- Deliver paid tiers in this order: Basic, Pro, Max, Ultra.
+- Basic completes essential farm/business modules, subscription foundation, and authenticated cloud backup/sync.
+- Pro adds advanced planning, analytics, inventory, productivity, schedules, and reporting.
+- Max adds biometric/face-scan attendance, USB OTG signature-pad verification, digital payment verification, IoT, GPS, and supported operational automation.
+- Ultra adds enterprise multi-organization management, AI/predictive analytics, APIs, marketplace, and supply-chain integration.
+- Use one application and one codebase. Higher paid tiers include lower paid-tier capabilities.
+- Implement subscription entitlements, feature flags, and configurable quotas in backend data. Do not hardcode unapproved prices or limits.
+- Complete and verify each tier before starting the next tier's feature expansion.
+
+**Consequences:**
+- Subscription and entitlement schema must support all four paid tiers from the Basic stage.
+- Basic must be independently useful and stable without speculative Pro/Max/Ultra implementation.
+- Exact prices, quotas, payment provider, biometric policy, hardware support, AI provider, and enterprise details remain open until approved.
+- Documentation and tests must be updated with each tier release.
