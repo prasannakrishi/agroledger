@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../app/routes.dart';
 import '../../app/theme/app_theme.dart';
 import '../../domain/entities/workspace.dart';
+import '../../shared/widgets/app_card.dart';
 import '../about/about_page.dart';
 import '../farms/farm_list_page.dart';
 import 'dashboard_page.dart';
@@ -64,13 +65,19 @@ class _HomeShellState extends State<HomeShell> {
                 onPressed: () => Scaffold.of(context).openDrawer(),
               ),
             ),
-            title: Text(
-              _destinations[_index].label,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+            title: Row(
+              children: [
+                Text(
+                  _index == 4 ? _destinations[_index].label : workspace.name,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                if (_index != 4)
+                  const Icon(Icons.arrow_drop_down, color: Colors.white70),
+              ],
             ),
             actions: [
               // Points / Sparkles Badge
@@ -104,28 +111,110 @@ class _HomeShellState extends State<HomeShell> {
             ],
           ),
           drawer: Drawer(
+            backgroundColor: AppColors.backgroundLight,
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                UserAccountsDrawerHeader(
-                  decoration: const BoxDecoration(color: AppColors.primary),
-                  accountName: Text(workspace.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  accountEmail: const Text('Offline Workspace'),
-                  currentAccountPicture: CircleAvatar(
-                    backgroundColor: Colors.white,
-                    child: Text(workspace.name[0], style: const TextStyle(color: AppColors.primary, fontSize: 24, fontWeight: FontWeight.bold)),
+                // Drawer Header matching screenshot
+                Container(
+                  color: AppColors.primary,
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.of(context).padding.top + 20,
+                    bottom: 20,
+                    left: 20,
+                    right: 20,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.15),
+                          borderRadius: AppRadius.rSm,
+                        ),
+                        child: const Icon(Icons.menu_book, color: Colors.white, size: 24),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AgroLedger',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Change book',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: Colors.white70),
+                    ],
                   ),
                 ),
-                for (int i = 0; i < _destinations.length; i++)
-                  ListTile(
-                    leading: Icon(_destinations[i].selectedIcon),
-                    title: Text(_destinations[i].label),
-                    selected: _index == i,
-                    onTap: () {
-                      setState(() => _index = i);
-                      Navigator.pop(context);
-                    },
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildDrawerSection('MONEY', [
+                        _DrawerItem('Entries', Icons.receipt_long_outlined, () {
+                          setState(() => _index = 3);
+                          Navigator.pop(context);
+                        }),
+                        _DrawerItem('Reports', Icons.bar_chart_outlined, () {
+                          Navigator.pop(context);
+                        }),
+                      ]),
+                      const SizedBox(height: 20),
+                      _buildDrawerSection('CROPS & LAND', [
+                        _DrawerItem('My crops', Icons.eco_outlined, () {
+                          setState(() => _index = 1);
+                          Navigator.pop(context);
+                        }),
+                        _DrawerItem('Farms', Icons.agriculture_outlined, () {
+                          setState(() => _index = _farmsIndex);
+                          Navigator.pop(context);
+                        }),
+                        _DrawerItem('Farm work', Icons.assignment_outlined, () {
+                          Navigator.pop(context);
+                        }, badge: 'PRO'),
+                      ]),
+                      const SizedBox(height: 20),
+                      _buildDrawerSection('PEOPLE', [
+                        _DrawerItem('Attendance', Icons.assignment_turned_in_outlined, () {
+                          Navigator.pop(context);
+                        }),
+                        _DrawerItem('Parties', Icons.people_outline, () {
+                          Navigator.pop(context);
+                        }),
+                      ]),
+                      const SizedBox(height: 20),
+                      _buildDrawerSection('SETUP', [
+                        _DrawerItem('Crop list', Icons.list_alt_outlined, () {
+                          Navigator.pop(context);
+                        }),
+                        _DrawerItem('Categories', Icons.category_outlined, () {
+                          Navigator.pop(context);
+                        }),
+                        _DrawerItem('About', Icons.info_outline, () {
+                          setState(() => _index = 4);
+                          Navigator.pop(context);
+                        }),
+                      ]),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
@@ -179,6 +268,75 @@ class _HomeShellState extends State<HomeShell> {
       },
     );
   }
+
+  Widget _buildDrawerSection(String title, List<_DrawerItem> items) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textMuted,
+              letterSpacing: 1.1,
+            ),
+          ),
+        ),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (int i = 0; i < items.length; i++) ...[
+                InkWell(
+                  onTap: items[i].onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      children: [
+                        Icon(items[i].icon, color: AppColors.primary, size: 20),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            items[i].label,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textDark,
+                            ),
+                          ),
+                        ),
+                        if (items[i].badge != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: AppRadius.rSm,
+                            ),
+                            child: Text(
+                              items[i].badge!,
+                              style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (i < items.length - 1)
+                  const Divider(height: 1, color: AppColors.borderLight, indent: 50),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _Destination {
@@ -187,4 +345,13 @@ class _Destination {
   final String label;
   final IconData icon;
   final IconData selectedIcon;
+}
+
+class _DrawerItem {
+  const _DrawerItem(this.label, this.icon, this.onTap, {this.badge});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? badge;
 }
