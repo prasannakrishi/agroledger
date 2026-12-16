@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_form_section.dart';
 import '../../shared/widgets/content_constraint.dart';
+import '../../shared/widgets/fields/app_multiline_field.dart';
+import '../../shared/widgets/fields/app_text_field.dart';
 import 'farm_form_controller.dart';
 
-/// Create (`/farms/new`) or edit (`/farms/:id/edit`) a farm.
+/// Create (`/farms/new`) or edit (`/farms/:id/edit`) a farm using universal custom fields.
 class FarmFormPage extends StatefulWidget {
   const FarmFormPage({super.key});
 
@@ -67,7 +71,7 @@ class _FarmFormPageState extends State<FarmFormPage> {
       body: ContentConstraint(
         maxWidth: 640,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             Obx(() {
               final error = _controller.formError.value;
@@ -75,55 +79,63 @@ class _FarmFormPageState extends State<FarmFormPage> {
                 return const SizedBox.shrink();
               }
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  error,
-                  style: TextStyle(color: theme.colorScheme.error),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.error.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    error,
+                    style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                  ),
                 ),
               );
             }),
-            Obx(
-              () => TextField(
-                controller: _name,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: 'farm.field.name'.tr,
-                  errorText: _controller.fieldErrors['name'],
+            AppFormSection(
+              title: 'Farm Information',
+              subtitle: 'Enter the details of your agricultural farm or site.',
+              children: [
+                Obx(
+                  () => AppTextField(
+                    controller: _name,
+                    label: 'farm.field.name'.tr,
+                    hint: 'e.g. Green Valley Farm',
+                    prefixIcon: Icons.agriculture_outlined,
+                    textInputAction: TextInputAction.next,
+                    errorText: _controller.fieldErrors['name'],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Obx(
-              () => TextField(
-                controller: _location,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: 'farm.field.location'.tr,
-                  errorText: _controller.fieldErrors['location'],
+                const SizedBox(height: 16),
+                Obx(
+                  () => AppTextField(
+                    controller: _location,
+                    label: 'farm.field.location'.tr,
+                    hint: 'e.g. Kathmandu Valley',
+                    prefixIcon: Icons.place_outlined,
+                    textInputAction: TextInputAction.next,
+                    errorText: _controller.fieldErrors['location'],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Obx(
-              () => TextField(
-                controller: _description,
-                minLines: 3,
-                maxLines: 5,
-                decoration: InputDecoration(
-                  labelText: 'farm.field.description'.tr,
-                  alignLabelWithHint: true,
-                  errorText: _controller.fieldErrors['description'],
+                const SizedBox(height: 16),
+                Obx(
+                  () => AppMultilineField(
+                    controller: _description,
+                    label: 'farm.field.description'.tr,
+                    hint: 'Optional notes or description about this farm...',
+                    errorText: _controller.fieldErrors['description'],
+                  ),
                 ),
-              ),
+              ],
             ),
             const SizedBox(height: 24),
             Obx(
-              () => FilledButton(
-                onPressed: _controller.isSaving.value ||
-                        _controller.isLoading.value
-                    ? null
-                    : _save,
-                child: Text('common.save'.tr),
+              () => AppButton(
+                label: 'common.save'.tr,
+                icon: Icons.check,
+                isLoading: _controller.isSaving.value || _controller.isLoading.value,
+                onPressed: _save,
               ),
             ),
           ],
