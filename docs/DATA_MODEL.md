@@ -85,3 +85,19 @@ Do not assume SQLite and PostgreSQL have identical SQL types or migration behavi
 ## 8. Validation
 
 Before implementation, define required fields, units, decimal precision, currency behavior, date semantics, referential integrity, deletion behavior, and offline conflict policy for each entity. Enforce critical invariants with PostgreSQL constraints, RLS, and trusted backend functions where appropriate.
+
+## 9. App setup and workspace configuration
+The setup model must support the approved guided local wizard without duplicating signup data.
+
+- Keep the signup-owned user/profile fields as the source for information already collected during registration. Setup may reference/link those records but must not create duplicate owner name, mobile, organization registration number, or other already-captured profile fields.
+- A workspace has a type (personal_farm or organization) and a stable local UUID. Store country as the fixed Nepal country code NP for the current local product.
+- Store Nepal address components using stable codes/IDs where available: province, district, municipality/rural municipality, ward, and optional local address.
+- Store selected activity category IDs and activity IDs as normalized workspace configuration, not only display labels. Activity catalogue entries should be configuration-driven and support category grouping, localization, active/inactive status, and future additions.
+- Activity-specific farm configuration must be represented independently so the next setup step can render fields from the selected activity definitions.
+- Store total farm area and any individual field/plot area as a numeric value plus its own unit code. Do not require a single workspace-wide land, weight, or volume unit. Preserve the entered value/unit and optionally store a normalized conversion value for calculations; never discard the original unit.
+- Store currency code per workspace, defaulting to NPR while allowing user selection. Store fiscal-year start and end only when configured; both dates are optional and must be validated as a coherent range.
+- Store accepted payment method codes as a collection (multi-select).
+- Regional preferences store the selected language and Nepali date/time defaults. Number formatting is derived from the selected language and is not an independent user field.
+- Do not add current-local-setup fields for map coordinates/polygons or employee/headcount breakdown. These belong to a future subscription-enabled setup extension.
+
+Setup progress is local and resumable. Workspace creation and final setup completion must be idempotent. See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
