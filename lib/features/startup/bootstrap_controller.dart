@@ -5,6 +5,7 @@ import '../../app/routes.dart';
 import '../../core/errors/app_exception.dart';
 import '../../database/app_database.dart';
 import '../../domain/entities/workspace.dart';
+import '../../domain/entitlements/entitlements.dart';
 import '../../domain/repositories/farm_repository.dart';
 
 enum BootstrapStatus { loading, failed }
@@ -33,6 +34,7 @@ class BootstrapController extends GetxController {
       final result = await LocalBootstrap(_database).run();
       Get.put<Workspace>(result.workspace, permanent: true);
       Get.put<FarmRepository>(result.farms, permanent: true);
+      Get.put<Entitlements>(result.entitlements, permanent: true);
       await Get.offAllNamed(Routes.home);
     } catch (error) {
       errorMessage.value = userMessageFor(error);

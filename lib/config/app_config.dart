@@ -32,7 +32,4 @@ class AppConfig {
 
   /// Database file base name, e.g. `agroledger_dev` -> `agroledger_dev.sqlite`.
   String get databaseName => 'agroledger_${environment.name}';
-
-  /// Cloud backup/sync is not implemented in Stage 1.
-  bool get cloudSyncAvailable => false;
 }

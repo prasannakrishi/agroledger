@@ -4,6 +4,7 @@ import 'package:agroledger/app/local_bootstrap.dart';
 import 'package:agroledger/data/repositories/drift_workspace_repository.dart';
 import 'package:agroledger/database/app_database.dart';
 import 'package:agroledger/domain/entities/farm.dart';
+import 'package:agroledger/domain/entitlements/subscription.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,6 +63,15 @@ void main() {
     final farms = await run.farms.getFarms();
 
     expect(farms.map((f) => f.name), ['Keep Renamed']);
+    await db.close();
+  });
+
+  test('startup resolves the local Free entitlements with no account', () async {
+    final db = AppDatabase(NativeDatabase(file));
+    final run = await LocalBootstrap(db).run();
+
+    expect(run.entitlements.effectiveTier, SubscriptionTier.free);
+    expect(run.entitlements.cloudSyncEnabled, isFalse);
     await db.close();
   });
 

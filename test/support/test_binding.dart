@@ -1,5 +1,6 @@
 import 'package:agroledger/config/app_config.dart';
 import 'package:agroledger/domain/entities/workspace.dart';
+import 'package:agroledger/domain/entitlements/entitlements.dart';
 import 'package:agroledger/domain/repositories/farm_repository.dart';
 import 'package:get/get.dart';
 
@@ -25,5 +26,6 @@ class TestBinding extends Bindings {
       permanent: true,
     );
     Get.put<FarmRepository>(repository, permanent: true);
+    Get.put<Entitlements>(const Entitlements.free(), permanent: true);
   }
 }

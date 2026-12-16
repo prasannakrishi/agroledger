@@ -61,7 +61,9 @@ void main() {
       await pumpApp(tester);
 
       expect(find.text('No farms yet'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Add farm'), findsOneWidget);
+      // The empty-state action is FilledButton.icon (a private subclass), which
+      // `find.byType(FilledButton)` does not match, so look it up by its label.
+      expect(find.text('Add farm'), findsOneWidget);
     });
 
     testWidgets('farm list shows an empty state', (tester) async {
@@ -224,14 +226,15 @@ void main() {
       expect(find.byType(FloatingActionButton), findsOneWidget);
     });
 
-    testWidgets('about page states that data is local and cloud is unavailable', (tester) async {
+    testWidgets('about page states that data is local and shows the Free plan', (tester) async {
       await pumpApp(tester);
 
       await tester.tap(bottomNav('About'));
       await tester.pumpAndSettle();
 
       expect(find.text('On this device (works offline)'), findsOneWidget);
-      expect(find.text('Not available in this version'), findsOneWidget);
+      expect(find.text('Free'), findsOneWidget);
+      expect(find.text('Not included in the Free edition'), findsOneWidget);
       expect(find.text('Test Workspace'), findsOneWidget);
     });
   });
