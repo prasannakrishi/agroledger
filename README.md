@@ -86,3 +86,6 @@ Each stage builds on the previous stage in the same application. See [docs/ROADM
 
 ## Repository
 https://github.com/prasannakrishi/agroledger
+
+## App setup specification
+The approved first-run experience is a guided, offline-first setup wizard for Personal Farm and Organization workspaces. Signup-captured profile fields must be reused and never requested again during setup. The current local setup is Nepal-only, supports categorized multi-select agricultural activities, configurable farm/land details, currency (NPR default), optional fiscal year, and multi-select payment methods. Google Maps/GPS field marking and setup-time employee configuration are deferred to a future online/subscription-enabled organization setup. See [App Setup Specification](docs/APP_SETUP_SPEC.md).
