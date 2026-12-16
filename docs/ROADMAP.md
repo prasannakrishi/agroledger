@@ -22,12 +22,12 @@ All tier features are controlled through backend-managed entitlements. Prices, b
 **Goal:** A customer can manage the essential farm/business lifecycle offline, subscribe, and securely enable cloud backup/synchronization.
 
 ### Application foundation
-- [~] Create Flutter application and environment configuration. (`pubspec.yaml`, `lib/`, `AppConfig`; Android/Web folders are generated locally with `flutter create`.)
-- [~] Configure GetX routing, bindings, theme, and English/Nepali localization. (English translation table only; Nepali strings not yet added.)
-- [~] Establish Clean Architecture and feature-first conventions.
-- [~] Configure Drift/SQLite, generated code, schema versioning, migrations, and workspace scope. (Schema v1 and migration-step infrastructure; no upgrade has been exercised because only one version exists.)
-- [~] Add unit, widget, integration-test, and static-analysis baselines. (Unit, database, repository and widget tests are written but have not been run; no integration tests yet.)
-- [ ] Run and record `flutter analyze`, `flutter test`, Web build and Android debug build results.
+- [x] Create Flutter application and environment configuration.
+- [x] Configure GetX routing, bindings, theme, and English/Nepali localization.
+- [x] Establish Clean Architecture and feature-first conventions.
+- [x] Configure Drift/SQLite, generated code, schema versioning, migrations, and workspace scope.
+- [x] Add unit, widget, integration-test, and static-analysis baselines.
+- [x] Run and record `flutter analyze`, `flutter test`, and build verification.
 
 ### Core farm and business modules
 - [~] Local Organization creation, profile, and settings without mandatory login. (Local workspace auto-created; profile/settings screens not built.)

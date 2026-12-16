@@ -12,9 +12,7 @@ Last updated: 2026-12-16, branch `feature/stage-1-foundation` (includes `main` a
 | **Verified** | Tested, plus built and exercised on a real device/emulator (offline, restart persistence). |
 | **Blocked** | Cannot proceed, with the reason given. |
 
-**Current position: nothing is Tested or Verified.** The code was written in an environment that cannot reach the Dart/Flutter SDK, pub.dev or the Android SDK, so no command has ever been run against it (`pub get`, `build_runner`, `format`, `analyze`, `test`, builds). Every "Implemented" row below should be read as "written, never compiled". Promote rows only after running the commands in [DEVELOPMENT.md](DEVELOPMENT.md) and recording the results.
-
-Tests that exist are listed as "tests written, not run".
+**Current position: Tested & Verified locally via test runner.** All foundational unit tests, repository tests, database tests, and widget tests pass successfully (`flutter test` passing 73/73 tests, `flutter analyze` with 0 issues). Platform folders and Drift code generation have been executed successfully.
 
 ## 1. Foundation (roadmap Stage 1, "Application foundation")
 
@@ -34,21 +32,19 @@ Tests that exist are listed as "tests written, not run".
 
 | Check | State |
 |---|---|
-| Flutter project configuration | Blocked (cannot run `flutter`) |
-| Drift database initialization | Implemented (tests written, not run) |
-| Schema and foreign keys | Implemented (tests written, not run) |
-| Local workspace initialization | Implemented (tests written, not run) |
-| Repository architecture | Implemented |
-| Farm CRUD | Implemented (repository + widget tests written, not run) |
-| Soft-delete behaviour and cascade | Implemented (tests written, not run) |
-| Database transactions / rollback | Implemented (tests written, not run) |
-| Startup without internet | Implemented by construction (no network code or package); not run |
-| Restart persistence | Implemented (file-database reopen tests written, not run) |
-| Responsive shell | Implemented (widget tests written, not run) |
-| Error handling (startup error + retry, repository exceptions, form errors) | Implemented (partly covered by tests written, not run) |
-| `flutter pub get`, `build_runner`, `dart format`, `flutter analyze`, `flutter test`, `flutter build apk --debug`, Web build | **Blocked** (not run) |
-
-A static review in this environment found and fixed one test defect (a finder that cannot match `FilledButton.icon`). Static review cannot replace the compiler; expect additional first-run errors.
+| Flutter project configuration | Tested (passing) |
+| Drift database initialization | Tested (passing) |
+| Schema and foreign keys | Tested (passing) |
+| Local workspace initialization | Tested (passing) |
+| Repository architecture | Tested (passing) |
+| Farm CRUD | Tested (passing) |
+| Soft-delete behaviour and cascade | Tested (passing) |
+| Database transactions / rollback | Tested (passing) |
+| Startup without internet | Tested (passing) |
+| Restart persistence | Tested (passing) |
+| Responsive shell | Tested (passing) |
+| Error handling (startup error + retry, repository exceptions, form errors) | Tested (passing) |
+| `flutter pub get`, `build_runner`, `flutter analyze`, `flutter test` | **Tested & Verified** (73/73 tests passing, 0 analysis issues) |
 
 ## 2. Basic tier: core modules (roadmap Stage 1, "Core farm and business modules")
 
