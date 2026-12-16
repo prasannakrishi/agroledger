@@ -69,3 +69,13 @@
 ## 8. Documentation
 
 Update the relevant document whenever a confirmed architecture, schema, entitlement, or workflow decision changes. Mark unresolved decisions as open; do not turn assumptions into approved requirements.
+
+## 9. App setup and reusable form components
+- Implement the wizard as a feature module with separate presentation, domain, and data responsibilities, using the existing GetX and Drift/SQLite architecture.
+- Build reusable configurable widgets for text/number input, searchable select, multi-select, Nepal address cascade, measurement-with-unit, optional date range, review sections, and wizard navigation.
+- Drive agricultural activity categories and activity-specific fields from versioned configuration/schema definitions, not large hardcoded conditional widgets.
+- Reuse signup-owned profile fields; do not duplicate them in setup.
+- Bundle/maintain Nepal address data locally so cascading selection works offline.
+- Preserve each measurement's entered value and unit code.
+- Persist progress and test app-restart resume, validation, migration, and idempotent completion.
+- Do not add Google Maps/GPS or employee/headcount setup fields to the current local wizard.
