@@ -33,13 +33,14 @@ Workers are maintained as operational records. A worker does not need an AgroLed
 5. Schedule work and assign responsible app users.
 6. Record attendance, expenses, purchases, payments, production, and sales.
 7. Review operational and financial reports.
-8. Pro/Max organizations can enable authenticated cloud backup/sync and access their workspace on authorized devices.
+8. Free users keep data locally; Basic and higher paid plans can enable authenticated cloud backup/sync and access their workspace on authorized devices.
 
 ## 5. Product principles
 
 - Local-first reads and writes.
 - No login requirement for Free local use.
 - Google authentication is for cloud identity/access; it does not itself grant a paid subscription.
+- Basic is the first paid tier; Pro, Max, and Ultra progressively add advanced, smart, and enterprise capabilities.
 - Subscription belongs to the Organization, not an individual staff member.
 - Existing local and historical data must not be silently deleted when a plan expires or is downgraded.
 - Organization data must never leak across workspaces.
