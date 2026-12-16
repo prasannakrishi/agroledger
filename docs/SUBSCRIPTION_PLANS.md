@@ -1,72 +1,100 @@
 # Subscription Plans and Entitlements
 
-## 1. Commercial model
+## 1. Commercial and product model
+AgroLedger uses one Flutter application and one codebase. The Free local edition and all paid tiers share the same architecture; features are enabled through backend-managed Organization entitlements.
 
-- One application and one codebase for all plans.
-- Subscription is purchased and applied at the Organization level, not per staff user.
-- Free supports local-only use without mandatory login.
-- Pro and Max unlock cloud backup/sync and multi-device access.
-- Google authentication and subscription validation are separate. A successful Google sign-in does not automatically grant paid features.
-- Supabase Auth authenticates cloud users; PostgreSQL-backed Organization subscription records determine entitlements.
+- **Free:** local-only edition. No mandatory login; essential local workflows remain available offline. Cloud backup/sync and multi-device access are excluded.
+- **Basic:** first paid subscription. Completes the essential farm/business management product and enables authenticated cloud backup/sync and authorized multi-device access.
+- **Pro:** includes Basic and adds advanced farm management, planning, productivity, and analytics.
+- **Max:** includes Pro and adds smart operations, biometric/verification workflows, IoT, GPS, and automation.
+- **Ultra:** includes Max and adds enterprise administration, AI/predictive analytics, integrations, marketplace, and supply-chain capabilities.
+- Subscription belongs to the Organization, not an individual staff user.
+- Google authentication, Organization membership, and subscription validation are separate checks. Google sign-in alone does not grant paid entitlements.
+- Supabase Auth authenticates cloud users; PostgreSQL subscription/entitlement records are authoritative.
 
-## 2. Initial plan baseline
+## 2. Tier capability matrix
 
-| Limit / Feature | Free | Pro | Max |
-|---|---:|---:|---:|
-| Organizations | 1 local | 1 | 1 |
-| Sites/Farms | 1 | 3 | 10 |
-| Active Crop Seasons | 1 | 5 | 15 |
-| Active Workers | 10 | 100 | 500 |
-| Offline operation | Yes | Yes | Yes |
-| Cloud backup/sync | No | Yes | Yes |
-| Multi-device access | No | Yes | Yes |
-| Crop planning | Basic | Included | Advanced |
-| Schedules | Basic records | Next-day schedules | Unlimited schedule/planning items |
-| Reminders | — | Basic | Advanced |
-| Targeted push to selected app users | — | — | Yes |
+| Capability | Free | Basic | Pro | Max | Ultra |
+|---|---|---|---|---|---|
+| Essential farm records | Local/basic | Complete core suite | Included | Included | Included |
+| Offline operation and Drift DB | Yes | Yes | Yes | Yes | Yes |
+| Cloud backup and sync | — | Yes | Yes | Yes | Yes |
+| Authorized multi-device access | — | Yes | Yes | Yes | Yes |
+| Organization/Site management | Local/basic limits | Core limits | Expanded limits | Expanded limits | Enterprise scale |
+| Crop planning | Basic records | Core planning | Advanced calendars/planning | Pro + smart data | AI-assisted |
+| Finance and reports | Essential | Core reports | Advanced analysis | Operational analytics | Consolidated enterprise analytics |
+| Worker management | Basic records | Core records/attendance | Productivity analysis | Biometric workflows | Enterprise workforce controls |
+| Schedules and reminders | Basic/local | Core | Advanced | Automated alerts | Enterprise workflows |
+| Inventory and inputs | Basic records | Core tracking | Advanced consumption/control | IoT-assisted monitoring | Supply-chain integration |
+| Face/biometric attendance | — | — | — | Yes, privacy controls required | Included |
+| USB OTG signature-pad verification | — | — | — | Yes | Included |
+| Digital payment verification | Manual records | Core records | Advanced reconciliation | Enhanced verification | Enterprise integrations |
+| IoT and GPS integration | — | — | — | Yes | Advanced/enterprise |
+| Automated activity monitoring | — | — | — | Supported-device automation | Advanced automation |
+| AI recommendations/predictive analytics | — | — | — | — | Yes |
+| External APIs and webhooks | — | — | Selected if approved | Expanded if approved | Advanced |
+| Marketplace and supply chain | — | — | — | — | Yes |
+| Enterprise multi-organization controls | — | — | — | — | Yes |
 
-“Unlimited” planning/schedules does not mean unlimited active Crop Seasons: the Max active-season limit remains 15 unless the commercial policy is formally revised.
+This matrix is product direction, not a claim that every integration is available at launch. Advanced capabilities require implementation, security review, provider/hardware validation, and release acceptance.
 
-## 3. Counting rules
+## 3. Tier development order
+1. **Basic:** complete core application, subscription engine, paid activation, Supabase cloud foundation, and reliable sync.
+2. **Pro:** advanced planning, financial/crop/worker analytics, inventory controls, productivity, schedules, and reports.
+3. **Max:** biometric attendance, OTG signature pad, digital payment verification, IoT, GPS, and automated operations.
+4. **Ultra:** enterprise multi-organization management, AI, predictive analytics, APIs, marketplace, and supply chain.
 
-- Active Worker means a Worker record with active status. Inactive/archived workers do not consume the active-worker allowance.
-- Active Crop Season means a season in an active lifecycle state. Archived seasons retain historical data and do not consume the active-season allowance.
-- Site and Organization limits are enforced by trusted backend operations when creating or activating records.
-- Exact definitions of active statuses must be implemented consistently across app and backend.
+Higher paid tiers include lower paid-tier capabilities. Free remains a separate local-only entry edition.
 
-## 4. Downgrade and expiry behavior
+## 4. Limits and counting rules
+Exact numeric quotas are **not yet approved** for the four paid tiers. Do not carry forward former Free/Pro/Max numeric limits as final Basic/Pro/Max/Ultra limits without explicit approval.
 
-- Do not delete local or cloud historical data when a subscription expires or is downgraded.
-- Continue to allow local access to existing data.
-- Disable cloud writes/sync when entitlement is not valid, according to the final grace-period policy.
-- If the Organization exceeds a lower plan's limits, retain existing records but block new activations/additions until it is within limits.
-- Display a clear explanation and upgrade path; never silently hide or erase records.
-- Preserve pending local operations during expiry; define whether they can sync after renewal and how conflicts are handled.
+Configure these limits by plan in backend data:
+- Organizations, Sites/Farms, and Plots
+- Active Crop Seasons, Workers, and authorized app members
+- Storage and attachment usage
+- Devices, IoT telemetry volume, and API requests
+- Historical retention and report/export limits where commercially necessary
 
-## 5. Enforcement
+Active Worker means a Worker record with active status. Active Crop Season means a season in an active lifecycle state. Archived/inactive records retain history and should not consume active allowances unless policy explicitly says otherwise. Enforce limits in trusted backend operations; client validation is UX only.
 
-Store plan definitions and Organization subscription/entitlement state in PostgreSQL. The client may cache entitlements for display and offline behavior, but it is not authoritative.
+## 5. Subscription lifecycle and downgrade
+Support pending, trial (if enabled), active, grace period, past due, expired, canceled, and refunded/revoked states as applicable to the payment provider.
 
-Use RLS for tenant membership and row-level access. Use database constraints/functions and/or Supabase Edge Functions for operations that require trusted entitlement checks, atomic limit enforcement, payment webhooks, or privileged workflows. Never trust a client-supplied plan name, price, payment status, or limit.
+- Never delete local or cloud historical data on expiry/downgrade.
+- Continue local access to existing data, subject to device security and ownership.
+- Cloud writes/sync and tier-specific features follow authoritative entitlement and grace-period policy.
+- If an Organization exceeds a lower plan's limits, retain records but block new activations/additions exceeding those limits; explain the restriction and upgrade path.
+- Preserve pending local operations during expiry; define safe renewal replay and conflict handling.
+- Activate upgrades only after trusted payment confirmation or authorized administrative grant.
+- Downgrades must not alter historical financial records.
 
-## 6. Cost and usage controls
+## 6. Entitlement architecture and enforcement
+Store plan definitions, feature flags, configurable limits, Organization subscriptions, payment events, and entitlement state in PostgreSQL.
 
-- Keep plan entitlements configurable in backend data rather than hardcoded in UI.
-- Track database size, file storage, egress, Edge Function usage, and notification-provider costs.
-- Compress and resize images before upload; avoid unnecessary duplicate files and large payloads.
-- Prefer batched sync and efficient indexed queries over frequent polling.
-- Set usage alerts and budget limits where supported. Review actual usage before upgrading infrastructure.
-- Do not promise cloud availability on Supabase Free: free projects may pause after low activity and do not include automatic backups.
+Suggested conceptual records: subscription_plans, plan_features/plan_limits, organization_subscriptions, subscription_payments/payment_events, and organization_entitlements or a server-computed entitlement view.
 
-## 7. Still to decide
+The client may cache entitlements for display and offline UX, but the server is authoritative for cloud operations and paid access. Define a bounded offline entitlement-cache policy. Never let a client-supplied plan name, price, payment status, or quota authorize a privileged cloud operation.
 
-- Plan prices and billing interval
-- Payment gateway and payment reconciliation
-- Grace period and renewal policy
-- Storage quotas and attachment limits
-- Trial policy, refunds, taxes, and invoice requirements
-- Exact Pro reminder behavior and Max notification delivery policy
-- Whether additional sites/seasons/workers can be purchased as add-ons
-- Production hosting tier and backup/restore objectives
+Use RLS for tenant membership and row-level access. Use database constraints/functions and/or Supabase Edge Functions for atomic limit enforcement, payment webhooks, subscription transitions, and privileged workflows. Keep payment-provider secrets server-side.
 
-Do not hardcode unapproved prices or payment provider details.
+## 7. Cost and usage controls
+- Keep entitlements configurable in backend data rather than hardcoded in UI.
+- Track database, storage, egress, compute, Edge Function, IoT telemetry, AI/API, and notification costs.
+- Compress/resize images, batch sync, index queries, and avoid unnecessary polling.
+- Set usage alerts and budgets where supported.
+- Use Supabase Free for development/controlled evaluation only; projects may pause after inactivity and do not include automatic backups.
+- Before customer-critical paid cloud launch, select production hosting with appropriate availability, backups, and recovery objectives.
+- Treat AI inference, messaging, payment gateway, map/GPS, biometric hardware, and IoT connectivity as cost-bearing dependencies; validate unit economics before promising unlimited use.
+
+## 8. Still to decide
+- Basic/Pro/Max/Ultra prices and billing intervals.
+- Payment gateway, reconciliation, taxes, refunds, trials, and grace period.
+- Exact numeric quotas and add-on policy per tier.
+- Storage quotas, backup retention, and historical data policy.
+- Biometric consent, privacy, retention, and applicable legal requirements.
+- Supported signature-pad, IoT, and GPS hardware/protocols.
+- AI provider, usage allowance, API limits, marketplace and supply-chain model.
+- Production hosting tier and backup/restore objectives.
+
+Do not hardcode unapproved prices, quotas, or provider details.

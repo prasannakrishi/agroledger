@@ -3,7 +3,7 @@
 ## 1. Authentication model
 
 - Free local-only use must not require account login.
-- Pro/Max cloud features require Google authentication through Supabase Auth OAuth.
+- Basic and higher paid cloud features require Google authentication through Supabase Auth OAuth.
 - A designated Google Account is linked as the Organization's owner identity.
 - Multiple authorized app users may be members of the same Organization using their own authenticated identities.
 - A worker is a record only and does not receive an app login by default.

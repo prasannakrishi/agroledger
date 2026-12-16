@@ -33,7 +33,7 @@ Each Organization has one designated owner Google identity. Multiple authorized 
 Workers are Organization-scoped records and can be assigned to multiple Sites. Only active workers count against the active-worker plan limit.
 
 ## ADR-007 — Initial plan limits
-**Status:** Accepted baseline
+**Status:** Accepted baseline. **Note (2026-12-16):** these numbers predate the four-tier model; `SUBSCRIPTION_PLANS.md` section 4 states they are not approved as Basic/Pro/Max/Ultra limits. Retained for history; reconciliation is an open decision below.
 
 - Free: 1 local Organization, 1 Site, 1 active Crop Season, 10 active Workers.
 - Pro: 1 Organization, 3 Sites, 5 active Crop Seasons, 100 active Workers.
@@ -87,34 +87,59 @@ FCM targets authorized app users. Workers without app accounts require a separat
 
 **Consequences:** Lowest cost does not mean selecting the free tier regardless of reliability. Production budget and backup/restore objectives must be confirmed before launch.
 
-## ADR-013 — Stage 1 local domain hierarchy: Workspace → Farm → Land → Plot
-**Status:** Accepted for Stage 1 — 2026-12-16 (instruction from the project owner)
+## ADR-013 — Four-tier subscription development sequence
+**Status:** Accepted — 2026-12-16
 
-**Context:** The earlier documents describe `Organization → Site → Plot`, while the project owner's Stage 1 instruction specifies the approved hierarchy `Farm → Land → Plot` and says not to introduce incompatible domain models or artificial Free-plan limits.
+**Context:** The product needs staged delivery so the core farm-management application is completed before advanced automation and enterprise capabilities are built.
+
+**Decision:**
+- Keep a Free local-only edition without mandatory login.
+- Deliver paid tiers in this order: Basic, Pro, Max, Ultra.
+- Basic completes essential farm/business modules, subscription foundation, and authenticated cloud backup/sync.
+- Pro adds advanced planning, analytics, inventory, productivity, schedules, and reporting.
+- Max adds biometric/face-scan attendance, USB OTG signature-pad verification, digital payment verification, IoT, GPS, and supported operational automation.
+- Ultra adds enterprise multi-organization management, AI/predictive analytics, APIs, marketplace, and supply-chain integration.
+- Use one application and one codebase. Higher paid tiers include lower paid-tier capabilities.
+- Implement subscription entitlements, feature flags, and configurable quotas in backend data. Do not hardcode unapproved prices or limits.
+- Complete and verify each tier before starting the next tier's feature expansion.
+
+**Consequences:**
+- Subscription and entitlement schema must support all four paid tiers from the Basic stage.
+- Basic must be independently useful and stable without speculative Pro/Max/Ultra implementation.
+- Exact prices, quotas, payment provider, biometric policy, hardware support, AI provider, and enterprise details remain open until approved.
+- Documentation and tests must be updated with each tier release.
+
+## ADR-014 — Local domain hierarchy: Workspace → Farm → Land → Plot
+**Status:** Accepted for the initial implementation — 2026-12-16 (instruction from the project owner). Terminology reconciliation with the Organization/Site documents is an open decision.
+
+**Context:** The earlier documents describe `Organization → Site → Plot`, while the project owner's implementation instruction specifies the approved hierarchy `Farm → Land → Plot` and says not to introduce incompatible domain models or artificial Free-plan limits.
 
 **Decision:**
 - The local schema uses `Workspace → Farm → Land → Plot`. A Workspace is the local data scope and the local stand-in for the future Organization; it is created automatically on first launch without login.
 - "Farm" is the term used for what other documents call a Site/Farm. The Land level sits between Farm and Plot.
-- Stage 1 enforces no plan limits (no site, season or worker caps).
+- The implementation enforces no plan limits (no farm, season or worker caps) until quotas are approved (see ADR-013 and `SUBSCRIPTION_PLANS.md` section 4).
 
-**Consequences:** `DATA_MODEL.md`, `SUBSCRIPTION_PLANS.md` and ADR-007 still describe Site-based entities and Free limits. They are intentionally unchanged and must be reconciled by the owner before Stage 2/Stage 7 (open decision below). Mapping Workspace to a cloud Organization is a Stage 4–6 design task.
+**Consequences:** `DATA_MODEL.md` and the Organization/Site wording in other documents still describe Site-based entities. They are not changed silently; see "Open decisions". Mapping Workspace to a cloud Organization is a cloud-sync design task.
 
-## ADR-014 — Stage 1 engineering choices
-**Status:** Accepted for Stage 1 — 2026-12-16
+## ADR-015 — Initial implementation engineering choices
+**Status:** Accepted for the initial implementation — 2026-12-16
 
 - **GetX is kept** for routing, bindings and state, as the README already approves it. No second state-management library is added.
-- **No use-case layer yet.** Controllers call domain repository contracts directly because Stage 1 has no workflow spanning several repositories. Use cases are introduced when a workflow needs them (for example sync or financial operations). This is a deliberate, documented deviation from the "controllers call use cases" guideline.
-- **Soft delete.** Farms (and their land/plots) are marked with `deletedAt` instead of being removed, consistent with the sync and audit direction in `OFFLINE_AND_SYNC.md`. The app offers no restore yet.
-- **Localization** uses the GetX translation table (English only in Stage 1) so no code generation is required.
+- **No use-case layer yet.** Controllers call domain repository contracts directly while a workflow does not span several repositories. Use cases are introduced when a workflow needs them (for example sync or financial operations). This is a deliberate, documented deviation from the "controllers call use cases" guideline.
+- **Soft delete.** Records are marked with `deletedAt` instead of being removed, consistent with the sync and audit direction in `OFFLINE_AND_SYNC.md`. The app offers no restore yet.
+- **Localization** uses the GetX translation table (English only so far) so no code generation is required.
 - **Web persistence** uses Drift's WASM/web-worker support through `drift_flutter`; it needs `sqlite3.wasm` and `drift_worker.js` in `web/` (see `DEVELOPMENT.md`). Android is the primary platform.
 - **Generated artifacts are not committed:** `*.g.dart` (Drift) and the `android/`/`web/` platform folders are generated locally (`build_runner`, `flutter create`).
-- **No cloud code.** No Supabase, Firebase or networking dependency exists in Stage 1.
+- **No cloud code** (no Supabase, Firebase or networking dependency) until the cloud foundation is built and its open decisions are approved.
 
 ## Open decisions
 
-- Reconcile Site-based documents and the Free-plan limits in ADR-007 with ADR-013 and the owner's "no artificial Free-plan limitations" instruction.
-- Final Android application ID / organisation prefix (Stage 1 documentation uses `com.prasannagro` as a placeholder).
-- Subscription prices, billing interval, gateway, taxes, refunds, grace period.
+- Reconcile ADR-007 (former Free/Pro/Max numeric limits) with the four-tier model: `SUBSCRIPTION_PLANS.md` states those numbers are not approved for Basic/Pro/Max/Ultra, and the owner has asked for no artificial Free-plan limitations.
+- Reconcile Site-based wording in `DATA_MODEL.md` and elsewhere with the Farm → Land → Plot hierarchy of ADR-014.
+- Final Android application ID / organisation prefix (documentation uses `com.prasannagro` as a placeholder).
+- Relationship between the Free local edition and the Basic subscription for each module (which essential workflows are Free versus Basic).
+- Subscription prices, billing interval, payment provider, taxes, refunds, trial and grace period.
+- Numeric quotas per tier (Organizations, Sites/Farms, Plots, active Crop Seasons, Workers, members, storage, devices).
 - Final meaning and detailed scope of Pro basic reminders.
 - Storage quotas and retention policy.
 - Organization invitation and account recovery flows.
@@ -123,3 +148,4 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Production hosting tier, backup retention, recovery objectives, and cost budget.
 - Whether a separate hosted staging environment is justified.
 - Web/desktop platform delivery timing.
+- Biometric consent/legal basis, supported signature-pad/IoT/GPS hardware, AI provider (Max/Ultra, later).

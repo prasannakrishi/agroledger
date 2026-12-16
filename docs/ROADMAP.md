@@ -1,87 +1,128 @@
 # Development Roadmap
 
-This roadmap establishes data isolation, local-first behavior, and entitlement foundations before expanding business modules. The approved implementation stack is Flutter + GetX + Drift/SQLite + Supabase/PostgreSQL, with FCM isolated for app-user push notifications.
+AgroLedger will be delivered incrementally through four paid subscription releases: **Basic → Pro → Max → Ultra**. Each release builds on the previous release in the same application and codebase. The Free local edition remains available without login; Basic and higher paid plans add cloud capabilities.
 
-Legend: `[x]` done and verified · `[~]` implemented in code but not yet verified by build/analyze/test · `[ ]` not started.
+Legend: `[x]` done and verified · `[~]` implemented in code but not yet verified by build/analyze/test · `[ ]` not started. Detailed per-feature status (Planned, Implemented, Tested, Verified, Blocked) is in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-## Stage 0 — Repository and product baseline
-- [x] Create project repository.
-- [x] Record product, architecture, data, subscription, and security baseline.
+## Delivery strategy
+1. **Basic — Complete the core product:** reliable offline farm/business management, subscription foundation, and paid cloud synchronization.
+2. **Pro — Advanced farm management:** deeper planning, analytics, reporting, productivity, and multi-farm capabilities.
+3. **Max — Smart and automated operations:** biometric workflows, payment verification, IoT, GPS, and operational automation.
+4. **Ultra — Enterprise agricultural ecosystem:** enterprise administration, AI insights, integrations, marketplace, and supply-chain capabilities.
+
+All tier features are controlled through backend-managed entitlements. Prices, billing intervals, quotas, and exact commercial policies remain configurable/open until approved.
+
+## Stage 0 — Product and repository baseline
+- [x] Create project repository and product/architecture baseline.
+- [x] Approve four-stage subscription development direction: Basic, Pro, Max, Ultra.
 - [ ] Add approved logo assets and final brand exports.
-- [ ] Confirm final plan pricing, billing, and privacy policies.
+- [ ] Confirm plan pricing, billing, quotas, privacy, and payment policies.
 
-## Stage 1 — Flutter foundation
+## Stage 1 — Basic subscription: complete core application
+**Goal:** A customer can manage the essential farm/business lifecycle offline, subscribe, and securely enable cloud backup/synchronization.
+
+### Application foundation
 - [~] Create Flutter application and environment configuration. (`pubspec.yaml`, `lib/`, `AppConfig`; Android/Web folders are generated locally with `flutter create`.)
-- [~] Configure GetX routing, bindings, theme, and localization. (English translation table; Nepali not yet added.)
-- [~] Establish Clean Architecture and feature-first folder conventions.
-- [~] Configure Drift/SQLite database, generated code, schema versioning, migrations, and workspace scope. (Schema v1 and migration-step infrastructure; no upgrade has been exercised yet because there is only one version.)
-- [~] Add unit-test and static-analysis baseline. (Tests written; none have been run.)
+- [~] Configure GetX routing, bindings, theme, and English/Nepali localization. (English translation table only; Nepali strings not yet added.)
+- [~] Establish Clean Architecture and feature-first conventions.
+- [~] Configure Drift/SQLite, generated code, schema versioning, migrations, and workspace scope. (Schema v1 and migration-step infrastructure; no upgrade has been exercised because only one version exists.)
+- [~] Add unit, widget, integration-test, and static-analysis baselines. (Unit, database, repository and widget tests are written but have not been run; no integration tests yet.)
 - [ ] Run and record `flutter analyze`, `flutter test`, Web build and Android debug build results.
-- [ ] Add approved logo assets (not yet available, so no logo is integrated).
 
-## Stage 2 — Local Organization and farm structure
-- [ ] Free local Organization creation without login.
-- [ ] Organization profile and settings.
-- [ ] Sites/Farms and Plots.
-- [ ] Crop Seasons and lifecycle.
-- [ ] Workspace switching and local data isolation.
-- [ ] Verify local database backup/export and device data protection approach.
-
-## Stage 3 — Core farm operations
-- [ ] Worker records and multi-Site assignments.
-- [ ] Wage settings and attendance.
-- [ ] Expenses and expense categories.
+### Core farm and business modules
+- [ ] Local Organization creation, profile, and settings without mandatory login.
+- [ ] Sites/Farms and Plots management.
+- [ ] Crop Seasons and basic crop/cultivation records.
+- [ ] Worker records and Site assignments.
+- [ ] Basic attendance and labor cost records.
+- [ ] Basic work/activity records and reminders.
+- [ ] Expenses and categories.
 - [ ] Purchases, suppliers, payments, and outstanding balances.
-- [ ] Customers, production, and sales.
+- [ ] Customers, production records, and sales.
+- [ ] Essential dashboard and operational/financial reports.
+- [ ] Data export and local backup/restore.
+- [ ] Complete offline create, read, update, delete, search, and reporting workflows.
 
-## Stage 4 — Supabase identity and Organization membership
-- [ ] Configure Supabase Auth Google OAuth and Flutter deep-link return flow.
-- [ ] Designated Organization owner identity mapping.
-- [ ] Member invitation/authorization workflow.
-- [ ] Role and capability permissions.
-- [ ] Secure account and Organization switching.
+### Subscription and cloud foundation
+- [ ] One entitlement engine for Free, Basic, Pro, Max, and Ultra.
+- [ ] Organization-level subscription ownership and plan catalogue.
+- [ ] Feature entitlements, configurable quotas, expiry, grace period, upgrade, downgrade, and renewal states.
+- [ ] Basic subscription purchase/payment verification using the approved provider (provider undecided).
+- [ ] Supabase Auth Google OAuth for paid cloud access.
+- [ ] Supabase PostgreSQL schema, migrations, RLS, and tenant isolation.
+- [ ] Basic cloud backup/sync and authorized multi-device access.
+- [ ] Reliable local sync queue, retries, idempotency, conflict handling, and restore.
+- [ ] Trusted backend enforcement for entitlements and quotas; client checks are UX only.
+- [ ] Expiry/downgrade never silently deletes local or cloud history.
 
-## Stage 5 — PostgreSQL cloud backend and security
-- [ ] Create version-controlled PostgreSQL schema and migrations.
-- [ ] Add relational constraints, indexes, and transactional database functions.
-- [ ] Enable RLS and least-privilege grants on all tenant-owned tables.
-- [ ] Implement Organization membership and tenant isolation policies.
-- [ ] Implement trusted subscription entitlement checks and Edge Functions where required.
-- [ ] Configure private Supabase Storage buckets and access policies.
-- [ ] Add automated cross-Organization and role-based security tests.
+### Basic release acceptance
+- [ ] Core modules work without internet using Drift as the local source of truth.
+- [ ] Free local-only use requires no account login.
+- [ ] Basic activation is verified server-side.
+- [ ] Paid cloud sync works across authorized devices and recovers after interruption.
+- [ ] Organization isolation, role permissions, and entitlement bypass tests pass.
+- [ ] Backup, restore, export, migration, and downgrade tests pass.
+- [ ] No critical/high-severity defects remain; documentation matches implementation.
 
-## Stage 6 — Offline sync engine
-- [ ] Drift sync queue with atomic local record + queue transactions.
-- [ ] Idempotent operation IDs and stable client-generated UUIDs.
-- [ ] Retry/backoff and observability.
-- [ ] Versioning and conflict resolution.
-- [ ] Soft delete/tombstone handling.
-- [ ] Multi-device restore and account-switch tests.
+## Stage 2 — Pro subscription: advanced management
+**Goal:** Improve planning quality, operational productivity, and management insight.
+- [ ] Advanced crop planning, crop calendars, and season-level plans.
+- [ ] Production/yield targets, actual-vs-target analysis, and profitability analysis.
+- [ ] Advanced financial, crop, worker, and farm reports.
+- [ ] Advanced inventory and input consumption tracking.
+- [ ] Multiple farm/Site management with configurable Pro quotas.
+- [ ] Worker productivity and labor-cost analysis.
+- [ ] Advanced schedules, task assignment, reminders, and notifications.
+- [ ] Enhanced dashboards, filters, comparisons, and report exports.
+- [ ] Pro entitlement, usage-limit, upgrade/downgrade, and regression tests.
+- [ ] Pro documentation and release acceptance.
 
-## Stage 7 — Plans and billing
-- [ ] Backend-configurable Free/Pro/Max entitlements.
-- [ ] Subscription purchase and payment reconciliation.
-- [ ] Expiry, grace-period, downgrade, and upgrade behavior.
-- [ ] Limit enforcement without deleting historical data.
+## Stage 3 — Max subscription: smart farm and automation
+**Goal:** Connect physical operations and verification workflows to AgroLedger.
+- [ ] Face-scan attendance, subject to consent, privacy, and secure template handling.
+- [ ] Biometric attendance management and verification.
+- [ ] USB OTG signature-pad integration for payment-received acknowledgement/verification.
+- [ ] Digital payment reference and receipt verification workflows.
+- [ ] IoT device registration, provisioning, telemetry, and device health.
+- [ ] GPS-based field, asset, and activity tracking.
+- [ ] Automated activity/operation monitoring from supported devices.
+- [ ] Smart operational alerts and automation rules.
+- [ ] Max dashboards for live/near-real-time operational status.
+- [ ] Device offline buffering, secure reconnect, telemetry retention, and recovery.
+- [ ] Max entitlement, device-security, privacy, and regression tests.
+- [ ] Max documentation and release acceptance.
 
-## Stage 8 — Crop planning and schedules
-- [ ] Structured crop plans and budget/production targets.
-- [ ] Schedule creation and assignment.
-- [ ] Actual work and attendance linkage.
-- [ ] Basic and advanced reminders.
+## Stage 4 — Ultra subscription: enterprise ecosystem
+**Goal:** Support complex agricultural organizations and connected commerce/supply chains.
+- [ ] Enterprise multi-organization and centralized administration.
+- [ ] Advanced organization hierarchy, consolidated reporting, and delegated administration.
+- [ ] Enterprise-grade roles, permissions, audit trails, and policy controls.
+- [ ] AI-powered farming recommendations and decision support.
+- [ ] Predictive analytics for yield, costs, demand, and operational risks.
+- [ ] Advanced API, webhook, and third-party system integrations.
+- [ ] Agricultural marketplace integration for farmer-to-customer commerce.
+- [ ] Supply-chain, procurement, traceability, and distribution workflows.
+- [ ] Enterprise data export, reporting, and analytics.
+- [ ] Ultra entitlement, isolation, scalability, and regression tests.
+- [ ] Ultra documentation and release acceptance.
 
-## Stage 9 — Reports and notifications
-- [ ] Operational and financial dashboards.
-- [ ] Site, Crop Season, worker, and period reports.
-- [ ] FCM registration and Max targeted push notifications to app users.
-- [ ] Optional worker messaging integration assessment.
+## Cross-stage technical requirements
+- Keep one application/codebase; unlock features through backend-managed entitlements.
+- Drift/SQLite remains the primary local business-data database for every tier.
+- Supabase/PostgreSQL remains the cloud backend; do not introduce a competing cloud database.
+- Preserve offline-first behavior for core workflows. Cloud-dependent features must show connectivity requirements.
+- Keep domain logic independent of Flutter, GetX, Drift, Supabase, and device SDKs.
+- Enforce tenant security, roles, plan limits, and paid access on trusted backend operations.
+- Never delete historical data when plans expire or downgrade.
+- Every stage includes tests, security review proportional to risk, updated documentation, and release acceptance.
 
-## Stage 10 — Release readiness
-- [ ] Offline, sync, conflict, and recovery test suite.
-- [ ] Security and privacy review.
-- [ ] Performance and Drift/PostgreSQL migration verification.
-- [ ] Backup/restore and data export verification.
-- [ ] Confirm production hosting tier, backup retention, usage alerts, and cost budget.
-- [ ] Store assets, release signing, monitoring, and support process.
+## Release governance
+Complete and verify Basic before Pro feature development; Pro before Max; Max before Ultra. Shared foundations may be designed early, but avoid speculative higher-tier implementation in Basic. Do not mark tasks complete without implementation evidence and tests.
 
-Stages may overlap after their dependencies are stable. Do not mark a stage complete without implementation evidence and tests.
+## Still to decide
+- Plan prices, billing intervals, taxes, refunds, trials, grace periods, and payment provider.
+- Per-tier Organization, Site, Plot, Crop Season, Worker, storage, device, and user quotas.
+- Biometric legal basis, consent, retention, and data protection policy.
+- Supported IoT hardware/protocols and GPS hardware requirements.
+- Ultra AI provider, API limits, marketplace operating model, and supply-chain scope.
+- Production hosting tier, backup retention, recovery objectives, and support commitments.

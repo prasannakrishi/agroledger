@@ -154,6 +154,6 @@ Actual structure (differs from the proposal in section 3 where noted):
 - `lib/data/repositories/` — Drift implementations. Remote data sources do not exist yet.
 - `lib/features/` — `startup`, `dashboard`, `farms`, `about`.
 
-Not implemented in Stage 1: use-case layer (ADR-014), Supabase/auth, sync queue, entitlements, permissions, notifications, Land/Plot UI.
+Not implemented in Stage 1: use-case layer (ADR-015), Supabase/auth, sync queue, entitlements, permissions, notifications, Land/Plot UI.
 
 Offline behaviour: every Stage 1 screen reads from the local repository. No code path in the app uses the network, and no networking package is a dependency. Cloud features will be added behind repository/data-source interfaces so the Free path never depends on Supabase.
