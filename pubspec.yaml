@@ -24,6 +24,21 @@ dev_dependencies:
   # Drift code generator; must stay on the same minor version line as `drift`.
   drift_dev: ^2.20.0
   build_runner: ^2.4.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/branding/appLogo4.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/branding/appLogo4.png"
+    background_color: "#2E9B55"
+    theme_color: "#2E9B55"
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/
