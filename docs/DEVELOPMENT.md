@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Verification status:** the Stage 1 code was written without access to the Flutter SDK, pub.dev or the Android SDK. Nothing here has been compiled, analyzed or run. The first person to run the steps below is also the first to verify the code; please report or fix whatever fails.
+> **Verification status:** the code was written without access to the Flutter SDK, pub.dev or the Android SDK. Nothing here has been compiled, analyzed or run. The first person to run the steps below is also the first to verify the code; please report or fix whatever fails.
 
 ## Prerequisites (Windows)
 
@@ -75,7 +75,7 @@ flutter build apk --debug      # needs the Android SDK; output: build\app\output
    3. Open it, edit it, check the dashboard count.
    4. Fully close the app (swipe it away or stop it in Android Studio) and reopen it. The farm must still be there.
    5. Delete a farm and confirm the confirmation dialog appears and the farm disappears.
-   6. **About** ▸ shows schema version 1 and "Not available in this version" for cloud.
+   6. **About** ▸ shows schema version 1, plan "Free" and "Not included in the Free edition" for cloud backup and sync.
 
 ## Project structure
 
@@ -106,7 +106,7 @@ Dependency direction: `features → domain ← data → database`; `app` wires e
 | `drift_dev`, `build_runner` (dev) | Generate Drift code. |
 | `flutter_lints` (dev) | Static-analysis baseline. |
 
-No Supabase, Firebase, HTTP or other networking packages are present in Stage 1. Add dependencies only with a documented reason.
+No Supabase, Firebase, HTTP or other networking packages are present yet. Add dependencies only with a documented reason.
 
 ## Implemented versus pending
 
@@ -118,7 +118,7 @@ No Supabase, Firebase, HTTP or other networking packages are present in Stage 1.
 | Startup/database error screen with retry | Implemented in code, unverified |
 | Tests (unit, database, repository, restart, widget) | Written, not run |
 | Migration *upgrade* test | Not possible until schema v2 exists |
-| Land and plot screens/repositories | Not implemented (Stage 2) |
+| Land and plot screens/repositories | Not implemented (part of Basic) |
 | Logo | Not integrated: approved assets are not in the repository |
 | Nepali translations, Bikram Sambat dates, unit conversion | Not implemented |
 | Supabase, Google sign-in, sync, subscriptions, FCM | Not implemented (later stages) |

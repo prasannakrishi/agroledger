@@ -90,6 +90,7 @@ Implementation status is tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEME
 | Local Drift/SQLite database, schema v1, migration infrastructure | Implemented, unverified |
 | Offline startup without login, local workspace | Implemented, unverified |
 | Farm CRUD (create, list, detail, edit, delete with confirmation) | Implemented, unverified |
+| Entitlement engine (tiers, plan catalogue, local Free source) | Implemented, unverified |
 | Land and Plot tables | Schema only |
 | Android and Web platform folders | Generated locally with `flutter create` (not committed) |
 | Supabase, Google sign-in, sync, payments, FCM | Not implemented |

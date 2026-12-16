@@ -132,6 +132,22 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - **Generated artifacts are not committed:** `*.g.dart` (Drift) and the `android/`/`web/` platform folders are generated locally (`build_runner`, `flutter create`).
 - **No cloud code** (no Supabase, Firebase or networking dependency) until the cloud foundation is built and its open decisions are approved.
 
+## ADR-016 — Entitlement engine design (local foundation)
+**Status:** Proposed — 2026-12-16. Needs owner review of the points marked (review).
+
+**Context:** ADR-013 and `SUBSCRIPTION_PLANS.md` require one entitlement engine for Free, Basic, Pro, Max and Ultra, backend-managed catalogues, server authority, no hardcoded prices or quotas, and no device-time decisions about validity.
+
+**Decision:**
+- A pure-Dart `Entitlements` object is the single place the app asks whether a paid feature is available or whether another record may be added. Widgets do not compare tiers.
+- Only paid capabilities are `FeatureKey`s. Core local farm management has no key, so it can never be disabled by a plan, expiry or downgrade.
+- The built-in catalogue contains only approved facts (Basic: cloud backup/sync and multi-device access) and **no numeric quotas**. The authoritative catalogue and per-organization limits will come from backend data; a snapshot may carry server limits.
+- Paid features apply only for statuses `active`, `trial` and `gracePeriod`; every other status resolves to Free. (review: the treatment of `pastDue` and `trial` is an assumption.)
+- Device time is not used. The bounded offline entitlement-cache policy is undefined and left as an open decision.
+- Quotas block only creation of new records (`canAdd`); they never hide or remove existing data.
+- Today the only source is `LocalEntitlementRepository` (always Free). A cloud stage adds a server-backed repository behind the same interface.
+
+**Consequences:** No local persistence of entitlements and no schema change yet. Quota checks are not wired into any module until quotas are approved.
+
 ## Open decisions
 
 - Reconcile ADR-007 (former Free/Pro/Max numeric limits) with the four-tier model: `SUBSCRIPTION_PLANS.md` states those numbers are not approved for Basic/Pro/Max/Ultra, and the owner has asked for no artificial Free-plan limitations.
@@ -148,4 +164,5 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Production hosting tier, backup retention, recovery objectives, and cost budget.
 - Whether a separate hosted staging environment is justified.
 - Web/desktop platform delivery timing.
+- Entitlement semantics for `pastDue`/`trial` and the bounded offline entitlement-cache policy (ADR-016).
 - Biometric consent/legal basis, supported signature-pad/IoT/GPS hardware, AI provider (Max/Ultra, later).

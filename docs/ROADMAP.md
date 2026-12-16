@@ -30,8 +30,8 @@ All tier features are controlled through backend-managed entitlements. Prices, b
 - [ ] Run and record `flutter analyze`, `flutter test`, Web build and Android debug build results.
 
 ### Core farm and business modules
-- [ ] Local Organization creation, profile, and settings without mandatory login.
-- [ ] Sites/Farms and Plots management.
+- [~] Local Organization creation, profile, and settings without mandatory login. (Local workspace auto-created; profile/settings screens not built.)
+- [~] Sites/Farms and Plots management. (Farm create/list/detail/edit/delete written; Land and Plot not built.)
 - [ ] Crop Seasons and basic crop/cultivation records.
 - [ ] Worker records and Site assignments.
 - [ ] Basic attendance and labor cost records.
@@ -44,8 +44,8 @@ All tier features are controlled through backend-managed entitlements. Prices, b
 - [ ] Complete offline create, read, update, delete, search, and reporting workflows.
 
 ### Subscription and cloud foundation
-- [ ] One entitlement engine for Free, Basic, Pro, Max, and Ultra.
-- [ ] Organization-level subscription ownership and plan catalogue.
+- [~] One entitlement engine for Free, Basic, Pro, Max, and Ultra. (Local engine written; tests not run; server source not built.)
+- [ ] Organization-level subscription ownership and plan catalogue. (Offline default catalogue exists; backend catalogue not built.)
 - [ ] Feature entitlements, configurable quotas, expiry, grace period, upgrade, downgrade, and renewal states.
 - [ ] Basic subscription purchase/payment verification using the approved provider (provider undecided).
 - [ ] Supabase Auth Google OAuth for paid cloud access.
@@ -53,7 +53,7 @@ All tier features are controlled through backend-managed entitlements. Prices, b
 - [ ] Basic cloud backup/sync and authorized multi-device access.
 - [ ] Reliable local sync queue, retries, idempotency, conflict handling, and restore.
 - [ ] Trusted backend enforcement for entitlements and quotas; client checks are UX only.
-- [ ] Expiry/downgrade never silently deletes local or cloud history.
+- [~] Expiry/downgrade never silently deletes local or cloud history. (Local data is never gated by the entitlement engine; cloud history is not implemented yet.)
 
 ### Basic release acceptance
 - [ ] Core modules work without internet using Drift as the local source of truth.

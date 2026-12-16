@@ -2,6 +2,8 @@
 
 ## 1. Tenant hierarchy
 
+> **Terminology note (ADR-014, 2026-12-16):** the local Drift schema implemented so far uses `Workspace → Farm → Land → Plot`. A *Workspace* is the local stand-in for an Organization, and a *Farm* is what this document calls a *Site/Farm*; *Land* is an additional level between Farm and Plot. The cloud-model text below still says Organization/Site until the owner reconciles the terminology (listed under "Open decisions" in `DECISIONS.md`). Do not rename either side without that approval.
+
 `Organization → Site → Plot → Crop Season`
 
 Workers are Organization-scoped and may be assigned to more than one Site. A Crop Season belongs to an Organization and Site; plot assignments may be one-to-many depending on the crop workflow.

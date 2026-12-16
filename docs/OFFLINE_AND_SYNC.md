@@ -2,7 +2,7 @@
 
 ## 1. Source of truth
 
-Drift + SQLite is the primary local application database for Free, Pro, and Max. Screens read from local repositories. All user changes are persisted locally first; paid cloud synchronization runs as a background process.
+Drift + SQLite is the primary local application database for Free, Basic, Pro, Max, and Ultra. Screens read from local repositories. All user changes are persisted locally first; paid cloud synchronization runs as a background process.
 
 Free users remain fully local and do not need to sign in. Supabase/PostgreSQL is the shared cloud source for paid Organizations, but it must not replace the local-first application workflow.
 
@@ -52,7 +52,7 @@ Separate local workspaces by environment, authenticated user/local owner, and Or
 ## 8. Subscription interaction
 
 - Free: local operations only; no cloud queue processing.
-- Pro/Max active: local-first writes plus cloud sync.
+- Basic, Pro, Max and Ultra active: local-first writes plus cloud sync.
 - Expired/downgraded: retain local data; stop disallowed cloud writes and preserve queued operations for a clearly defined later recovery policy.
 - A plan upgrade should resume eligible synchronization without duplicating records.
 

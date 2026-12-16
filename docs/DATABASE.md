@@ -22,8 +22,8 @@ Hierarchy: `workspaces → farms → lands → plots`.
 | `workspaces` | Local data scope, created on first launch without login | `id` (UUID), `name`, `local_owner_id` (local, not a cloud UID), `created_at`, `updated_at`, `version` |
 | `app_meta` | Local key/value metadata | `meta_key`, `meta_value` (holds `active_workspace_id`) |
 | `farms` | Farms of a workspace | `id`, `workspace_id` → workspaces, `name` (1–120), `location` (≤200), `description` (≤1000), `created_at`, `updated_at`, `version`, `deleted_at` |
-| `lands` | Land holdings of a farm (schema only, Stage 2) | `id`, `workspace_id`, `farm_id` → farms, `name`, `area_square_meters`, `notes`, audit columns, `deleted_at` |
-| `plots` | Plots within land (schema only, Stage 2) | `id`, `workspace_id`, `land_id` → lands, `name`, `area_square_meters`, `notes`, audit columns, `deleted_at` |
+| `lands` | Land holdings of a farm (schema only so far) | `id`, `workspace_id`, `farm_id` → farms, `name`, `area_square_meters`, `notes`, audit columns, `deleted_at` |
+| `plots` | Plots within land (schema only so far) | `id`, `workspace_id`, `land_id` → lands, `name`, `area_square_meters`, `notes`, audit columns, `deleted_at` |
 
 Indexes: `idx_farms_workspace_deleted (workspace_id, deleted_at)`, `idx_lands_farm_deleted (farm_id, deleted_at)`, `idx_plots_land_deleted (land_id, deleted_at)`.
 
@@ -69,7 +69,7 @@ Downgrade handling (opening a database created by a newer app) is not implemente
 
 ## Not yet implemented
 
-- Sync queue and sync metadata tables (Stage 6).
+- Sync queue and sync metadata tables (Basic cloud foundation).
 - Local database encryption and key management (must be designed before storing sensitive production data).
-- Backup/export of the local database file (Stage 2 task).
-- Multiple workspaces and workspace switching (Stage 2).
+- Backup/export and restore of local data (Basic data-management requirement).
+- Multiple workspaces and workspace switching (only if the owner approves it; the roadmap currently describes a single local Organization).
