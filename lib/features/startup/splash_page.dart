@@ -24,10 +24,12 @@ class SplashPage extends GetView<BootstrapController> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.agriculture, size: 72, color: theme.colorScheme.primary),
-                const SizedBox(height: 12),
-                Text('app.name'.tr, style: theme.textTheme.headlineMedium),
-                const SizedBox(height: 4),
+                Image.asset(
+                  'assets/branding/agroLedgerBanner.png',
+                  width: 220,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 16),
                 Text('app.tagline'.tr, style: theme.textTheme.bodyMedium),
                 const SizedBox(height: 32),
                 const CircularProgressIndicator(),

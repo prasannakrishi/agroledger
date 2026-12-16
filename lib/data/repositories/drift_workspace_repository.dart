@@ -15,7 +15,7 @@ class DriftWorkspaceRepository implements WorkspaceRepository {
         _newId = newId;
 
   static const String activeWorkspaceKey = 'active_workspace_id';
-  static const String defaultWorkspaceName = 'My Farm Workspace';
+  static const String defaultWorkspaceName = 'My Farm';
 
   final AppDatabase _db;
   final Clock _clock;
