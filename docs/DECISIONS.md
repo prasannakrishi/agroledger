@@ -5,7 +5,7 @@ This document records confirmed product and architecture decisions. New decision
 ## ADR-001 — One application for all plans
 **Status:** Accepted
 
-Free, Pro, and Max use one Flutter application and one codebase. Feature availability is entitlement-driven.
+Free, Basic, Pro, Max, and Ultra use one Flutter application and one codebase. Feature availability is entitlement-driven.
 
 ## ADR-002 — Offline-first local database
 **Status:** Superseded by ADR-011
@@ -33,18 +33,20 @@ Each Organization has one designated owner Google identity. Multiple authorized 
 Workers are Organization-scoped records and can be assigned to multiple Sites. Only active workers count against the active-worker plan limit.
 
 ## ADR-007 — Initial plan limits
-**Status:** Accepted baseline. **Note (2026-12-16):** these numbers predate the four-tier model; `SUBSCRIPTION_PLANS.md` section 4 states they are not approved as Basic/Pro/Max/Ultra limits. Retained for history; reconciliation is an open decision below.
+**Status:** Superseded — historical proposal only (2026-12-16)
+
+The following Free/Pro/Max quotas predate the approved four-tier roadmap and must not be implemented or marketed as current entitlements:
 
 - Free: 1 local Organization, 1 Site, 1 active Crop Season, 10 active Workers.
 - Pro: 1 Organization, 3 Sites, 5 active Crop Seasons, 100 active Workers.
 - Max: 1 Organization, 10 Sites, 15 active Crop Seasons, 500 active Workers.
 
-Historical/archived data is retained and does not count as active where stated.
+Current Basic/Pro/Max/Ultra quotas and counting rules remain open. Keep limits configurable and enforce only explicitly approved entitlements. Historical/archived data retention remains required.
 
 ## ADR-008 — Max unlimited planning interpretation
-**Status:** Accepted interpretation; commercial copy should be confirmed
+**Status:** Superseded — historical proposal only (2026-12-16)
 
-Max supports unlimited planning/schedule items within the limit of 15 active Crop Seasons. It does not currently mean unlimited active Crop Seasons.
+The former interpretation of unlimited planning/schedule items within 15 active Crop Seasons is not a current approved entitlement. Do not hardcode the 15-season quota. Current plan quotas and counting rules remain open.
 
 ## ADR-009 — Backend-enforced tenant security
 **Status:** Accepted; implementation target updated by ADR-011
@@ -147,6 +149,31 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Today the only source is `LocalEntitlementRepository` (always Free). A cloud stage adds a server-backed repository behind the same interface.
 
 **Consequences:** No local persistence of entitlements and no schema change yet. Quota checks are not wired into any module until quotas are approved.
+
+
+## ADR-017 — Guided Nepal-first offline App Setup
+**Status:** Accepted — 2026-12-16
+
+**Context:** The first-run experience must be simple for individual farmers and agricultural organizations, work fully offline, avoid repeating signup information, and collect only configuration required by the current local application.
+
+**Decision:**
+- Use a guided multi-step setup wizard after signup, supporting Personal Farm and Organization workspace types.
+- Reuse all information already captured by signup. Do not ask for the same owner, mobile, organization registration, or profile fields again.
+- Country is fixed to Nepal (NP) in the current local setup. Address selection follows Province → District → Municipality/Rural Municipality → Ward.
+- Agricultural activity types are grouped into categories and support multi-select. Selected activities drive the fields shown in the following farm-configuration step.
+- Current local setup includes relevant farm/location address, total area, activity-specific farm/field configuration, and per-entry measurement units.
+- Do not include Google Maps, GPS coordinates, polygon field marking, employee count, or employee category/headcount breakdown in the current local setup. Defer these to a future online/subscription-enabled organization setup.
+- Currency is selectable, with NPR as the default. Fiscal-year start/end is optional. Payment methods support multi-select.
+- Do not include financial-tracking-mode or tax-tracking setup fields.
+- Nepali date/time formats are initial defaults. Number formatting follows the selected language; no separate number-format field is shown.
+- Land, weight, and volume units are selected with each measurement entry, not as a single global preference.
+- Setup drafts and completion state are persisted locally. The wizard resumes after app restart and does not require network access or cloud authentication.
+
+**Consequences:**
+- Implement setup as a reusable feature module with modular form widgets, category-driven activity configuration, local progress persistence, and versioned configuration data.
+- Keep deferred map and employee setup extensible but hidden from the current local wizard.
+- This deferral does not remove separately planned worker records, attendance, or workforce-management modules.
+- Update this ADR and APP_SETUP_SPEC.md if approved setup requirements change.
 
 ## Open decisions
 

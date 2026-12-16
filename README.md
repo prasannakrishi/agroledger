@@ -104,3 +104,6 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for setup, build, test and Window
 
 ## Repository
 https://github.com/prasannakrishi/agroledger
+
+## App setup architecture
+The approved first-run flow is a guided, offline-first setup wizard for Personal Farm and Organization workspaces. Signup-captured profile fields are reused, never duplicated. The current local setup is Nepal-only, supports categorized multi-select agricultural activities, activity-driven farm configuration, per-entry measurement units, selectable currency (NPR default), optional fiscal year, and multi-select payment methods. Google Maps/GPS field marking and setup-time employee configuration are deferred to a future online/subscription-enabled organization setup. See [App Setup Specification](docs/APP_SETUP_SPEC.md).

@@ -126,3 +126,16 @@ Complete and verify Basic before Pro feature development; Pro before Max; Max be
 - Supported IoT hardware/protocols and GPS hardware requirements.
 - Ultra AI provider, API limits, marketplace operating model, and supply-chain scope.
 - Production hosting tier, backup retention, recovery objectives, and support commitments.
+
+### App Setup — Stage 1 Foundation
+The guided local App Setup is part of the Stage 1 foundation:
+- [ ] Personal Farm and Organization workspace selection.
+- [ ] Reuse signup-captured fields without duplicate prompts.
+- [ ] Nepal-only address hierarchy and fixed country code NP.
+- [ ] Categorized multi-select agricultural activities.
+- [ ] Activity-driven farm configuration, total area, and per-entry measurement units.
+- [ ] Currency selection with NPR default, optional fiscal-year range, and multi-select payment methods.
+- [ ] Nepali date/time defaults and language-derived number formatting.
+- [ ] Offline draft persistence, resume, validation, and idempotent completion.
+
+Deferred to a future online/subscription-enabled organization setup: Google Maps/GPS location and polygon field marking, plus setup-time employee/headcount configuration. This deferral does not remove separate worker records, attendance, or workforce-management modules.

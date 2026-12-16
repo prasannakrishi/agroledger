@@ -157,3 +157,17 @@ Actual structure (differs from the proposal in section 3 where noted):
 Not implemented yet: use-case layer (ADR-015), Supabase/auth, sync queue, server-backed entitlements and quota enforcement, permissions, notifications, Land/Plot UI.
 
 Offline behaviour: every screen reads from the local repository. No code path in the app uses the network, and no networking package is a dependency. Cloud features will be added behind repository/data-source interfaces so the Free path never depends on Supabase.
+
+## 12. Guided App Setup architecture (approved 2026-12-16)
+The first-run experience is a dedicated, feature-first app_setup flow that creates and configures a local workspace without requiring internet or cloud authentication. Use the existing Drift + SQLite database and repository boundaries; persist setup progress and completion locally.
+
+- Support Personal Farm and Organization workspace types.
+- Reuse signup-captured profile and organization data. Do not duplicate signup fields.
+- Country is fixed to Nepal (NP) in the current local product. Use Province → District → Municipality/Rural Municipality → Ward address selection.
+- Agricultural activity categories support multi-select. The selected activities determine the farm configuration fields shown in the following step.
+- Include farm/field configuration and total area with per-entry units. Do not include Google Maps, GPS/polygon marking, or employee/headcount configuration in the current local setup.
+- Currency is selectable with NPR as the default. Fiscal-year start/end is optional. Payment methods are multi-select. Do not add financial-tracking-mode or tax-tracking setup fields.
+- Nepali date/time presentation is the initial default. Number formatting follows the selected UI language automatically.
+- Keep future online/subscription setup extensible for Google Maps/GPS field marking and employee configuration without exposing these controls in the current local wizard.
+
+The detailed screen sequence, field rules, validation, and persistence requirements are authoritative in [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
