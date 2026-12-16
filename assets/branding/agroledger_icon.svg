@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">AgroLedger app icon</title>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2E9B55"/><stop offset="1" stop-color="#145D3B"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M254 392c-14-91-5-163 45-229" fill="none" stroke="#F4F8EE" stroke-width="22" stroke-linecap="round"/>
+  <path d="M263 288C150 286 117 217 139 132c83-5 160 30 159 108-1 22-12 38-35 48Z" fill="#B9E68B"/>
+  <path d="M286 239c31-78 92-105 168-88-2 78-43 137-126 140" fill="#E5F5C8"/>
+  <path d="M153 397h206" stroke="#E9C66D" stroke-width="20" stroke-linecap="round"/>
+  <g transform="translate(208 34)" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" fill="none">
+    <path d="M48 30h46M71 7v46M48 30 10 10M94 30l38-20"/>
+    <circle cx="8" cy="9" r="10" fill="#FFFFFF"/><circle cx="134" cy="9" r="10" fill="#FFFFFF"/>
+    <path d="M71 53v18"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity=".9"><path d="M350 103q23 18 0 36"/><path d="M375 88q42 33 0 66"/></g>
+</svg>

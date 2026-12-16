@@ -18,15 +18,36 @@ Use the logo artwork selected by the project owner as the official AgroLedger lo
 
 The selected direction is a modern agricultural-technology identity. The brand should communicate agriculture, structured records, connected technology, and growth. Avoid cartoon farmers, tractor clipart, crowded illustrations, and unnecessary effects.
 
+## Visual identity
+
+The approved app UI direction is **modern iOS-inspired glassmorphism with a nature-inspired green design**, consistently implemented across Android and iOS.
+
+- Use frosted/translucent glass selectively for cards, floating navigation, sheets, dialogs, and overlays.
+- Keep forms, dense lists, tables, financial values, and critical status information on opaque or nearly opaque high-contrast surfaces.
+- Use restrained blur, subtle translucent borders, soft shadows, and rounded geometry. Avoid excessive glow, nested blur, or making the entire interface transparent.
+- Provide coordinated light and dark themes, plus solid-surface fallbacks for performance and accessibility.
+- Preserve a practical, data-first agricultural workflow; visual effects must never reduce readability or offline usability.
+
+See [UI Design System](UI_DESIGN_SYSTEM.md) for implementation specifications and acceptance criteria.
+
 ## Working palette
 
-These are proposed brand colors to guide the initial UI and should be checked against the final approved logo export:
+Use these design tokens as the initial brand foundation:
 
-- Deep green: `#176B3A`
-- Fresh green: `#49A96B`
-- Warm gold: `#E6B94F`
-- Charcoal: `#25332B`
-- White: `#FFFFFF`
+- Primary green: `#2E9B55`
+- Deep green: `#174D35`
+- Leaf green: `#72BD55`
+- Warm accent: `#D4A64A`
+- Soft background: `#F0F8F1`
+
+The app must define semantic theme tokens for text, surfaces, borders, status colors, and disabled states. Light and dark theme values should be tested independently.
+
+## Typography
+
+- Noto Sans for Latin text.
+- Noto Sans Devanagari for Nepali/Devanagari text.
+- Bundle font files locally and register them in Flutter so typography works offline.
+- Keep numeric values, labels, and data hierarchy clear at phone sizes.
 
 ## Required asset exports
 
@@ -37,15 +58,20 @@ These are proposed brand colors to guide the initial UI and should be checked ag
 - Favicon
 - Vector master (prefer SVG) and high-resolution PNG exports
 
-## Planned repository paths
+## Repository paths
 
 ```text
 assets/
   branding/
-    agroledger-logo.svg
-    agroledger-logo.png
-    agroledger-app-icon.png
-    agroledger-logo-mono.svg
+    agroledger_logo.svg
+    agroledger_icon.svg
+  images/
+    illustrations/
+  fonts/
 ```
 
-Only place final approved artwork in these paths. Do not create placeholder artwork and present it as the approved logo. The binary logo asset must be uploaded from the selected source image/export.
+Keep source SVGs in version control. Generate platform-specific PNG/adaptive icon exports from the approved vector source when the Flutter app is added. Do not stretch the square app icon into a horizontal logo.
+
+## Asset status
+
+The repository currently includes the SVG logo, square app mark, and connected-farm illustration. Font family selection and licensing guidance are documented; font binary files and Flutter asset registration remain pending until the application source is added.

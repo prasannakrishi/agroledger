@@ -13,6 +13,7 @@ AgroLedger is an offline-first farm business management platform for agricultura
 - **Secure by design:** membership, role permissions, Organization boundaries, and subscription entitlements are enforced by trusted backend services.
 - **Traceable records:** operational and financial records carry ownership, timestamps, versioning, and deletion/audit metadata.
 - **Cost-aware architecture:** use relational open standards and managed services selectively; avoid unnecessary paid infrastructure.
+- **Consistent visual system:** modern iOS-inspired glassmorphism with a nature-inspired green identity, shared across Android and iOS, without compromising readability or offline operation.
 
 ## Core modules
 - Organization profile and settings
@@ -73,13 +74,15 @@ Each stage builds on the previous stage in the same application. See [docs/ROADM
 - [Offline and sync design](docs/OFFLINE_AND_SYNC.md)
 - [Security and access control](docs/SECURITY_AND_ACCESS.md)
 - [Crop planning and schedules](docs/CROP_PLANNING_AND_SCHEDULES.md)
+- [UI design system](docs/UI_DESIGN_SYSTEM.md)
 - [Development roadmap](docs/ROADMAP.md)
 - [Development guidelines](docs/DEVELOPMENT_GUIDELINES.md)
 - [Architecture decisions](docs/DECISIONS.md)
-- [Branding](docs/BRANDING.md)
+- [Branding and assets](docs/BRANDING.md)
+- [Asset directory](assets/README.md)
 
 ## Project status
-**Status: Product and architecture requirements baseline.** The four-tier delivery sequence is approved as the product roadmap. Application implementation, Supabase schema/RLS, subscription billing, notifications, and deployment environments must be implemented and verified in subsequent stages.
+**Status: Product and architecture requirements baseline.** The four-tier delivery sequence and the visual design direction are approved product requirements. Application implementation, Supabase schema/RLS, subscription billing, notifications, and deployment environments must be implemented and verified in subsequent stages.
 
 ## Repository
 https://github.com/prasannakrishi/agroledger
