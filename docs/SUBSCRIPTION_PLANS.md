@@ -98,3 +98,8 @@ Use RLS for tenant membership and row-level access. Use database constraints/fun
 - Production hosting tier and backup/restore objectives.
 
 Do not hardcode unapproved prices, quotas, or provider details.
+
+## 9. Setup capabilities and deferred subscription configuration
+The current local first-run setup is available without a subscription and supports Personal Farm and Organization workspaces, Nepal-only address configuration, categorized activity multi-select, activity-dependent farm configuration, selectable currency (NPR default), optional fiscal year, and multi-select payment methods.
+
+Google Maps/GPS location and polygon field marking, and setup-time employee/headcount configuration, are deferred to a future online/subscription-enabled organization setup. Their eventual tier entitlement and commercial availability are not approved and must not be assumed or hardcoded. This deferral applies only to onboarding configuration; it does not remove separately planned worker records, attendance, or workforce-management features.
