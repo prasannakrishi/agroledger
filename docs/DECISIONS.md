@@ -121,3 +121,27 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Basic must be independently useful and stable without speculative Pro/Max/Ultra implementation.
 - Exact prices, quotas, payment provider, biometric policy, hardware support, AI provider, and enterprise details remain open until approved.
 - Documentation and tests must be updated with each tier release.
+
+## ADR-014 — Guided Nepal-first offline App Setup
+**Status:** Accepted — 2026-12-16
+
+**Context:** The first-run experience must be simple for individual farmers and agricultural organizations, work fully offline, avoid repeating signup information, and collect only configuration needed by the current local application.
+
+**Decision:**
+- Use a guided multi-step setup wizard after successful signup, supporting Personal Farm and Organization workspace types.
+- Reuse all applicable information already captured by signup. Do not ask for the same owner, mobile, organization registration, or profile fields again.
+- Country is fixed to Nepal (NP) in the current local setup. Address selection follows Nepal's Province → District → Municipality/Rural Municipality → Ward hierarchy.
+- Agricultural activity types are shown in categorized groups and support multi-select. Selected activities drive the configuration fields shown in the following farm-configuration step.
+- Current local setup includes farm/location address, total area, relevant farm/field configuration, and per-entry measurement units.
+- Do not include Google Maps, GPS coordinates, polygon field marking, employee count, or employee category breakdown in the current local setup. These are deferred to a future online/subscription-enabled organization setup.
+- Currency remains selectable, with NPR as the default. Fiscal-year start/end is optional. Payment methods support multi-select.
+- Do not include financial tracking mode or tax tracking setup fields.
+- Nepali date and time formats are the initial defaults. Number formatting is derived automatically from the selected language; there is no separate number-format field.
+- Land, weight, and volume units are selected with each measurement entry rather than imposed as global defaults.
+- Setup drafts and completion state are persisted locally. The wizard must resume after app restart and must not require network access or cloud authentication.
+
+**Consequences:**
+- Implement setup as a reusable feature/module with modular form fields, category-driven activity configuration, local progress persistence, and versioned configuration data.
+- Keep deferred map and employee setup extensible but hidden from the current local wizard.
+- Do not delete existing worker-management or attendance product modules merely because employee headcount configuration is deferred; this decision only excludes employee setup fields from the current onboarding flow.
+- Update this ADR and APP_SETUP_SPEC.md if the approved setup requirements change.
