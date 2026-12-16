@@ -12,13 +12,12 @@ Provide a guided, resumable, offline-first onboarding flow that creates a config
 
 1. **Welcome** — explain setup and start the wizard.
 2. **Workspace Type** — select Personal Farm or Organization.
-3. **Signup Profile Reference** — no duplicate profile form. Reuse relevant data already captured by signup. If a required value is absent, route the user to the appropriate profile-edit flow rather than silently duplicating signup fields.
-4. **Agricultural Activity Selection** — show activity types grouped into categories; allow multi-select across categories.
-5. **Farm Configuration** — render the relevant configuration fields based on the activities selected in the previous step.
-6. **Financial Configuration** — currency, optional fiscal-year start/end, and accepted payment methods.
-7. **Regional Preferences** — language and regional date/time preferences.
-8. **Review & Confirmation** — review and edit each configured section.
-9. **Setup Complete** — initialize/open the local workspace and navigate to Dashboard.
+3. **Agricultural Activity Selection** — show activity types grouped into categories; allow multi-select across categories. Signup-captured profile data is reused in the background and is not a separate setup screen.
+4. **Farm Configuration** — render the relevant configuration fields based on the activities selected in the previous step.
+5. **Financial Configuration** — currency, optional fiscal-year start/end, and accepted payment methods.
+6. **Regional Preferences** — language and regional date/time preferences.
+7. **Review & Confirmation** — review and edit each configured section.
+8. **Setup Complete** — initialize/open the local workspace and navigate to Dashboard.
 
 The screen sequence may use a shared stepper/layout, but the distinction between activity selection and activity-driven configuration must remain explicit.
 
