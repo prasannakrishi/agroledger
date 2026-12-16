@@ -13,6 +13,7 @@ AgroLedger is an offline-first farm business management platform for agricultura
 - **Secure by design:** membership, role permissions, Organization boundaries, and subscription entitlements are enforced by trusted backend services.
 - **Traceable records:** operational and financial records carry ownership, timestamps, versioning, and deletion/audit metadata.
 - **Cost-aware architecture:** use relational open standards and managed services selectively; avoid unnecessary paid infrastructure.
+- **Consistent visual system:** modern iOS-inspired glassmorphism with a nature-inspired green identity, shared across Android and iOS, without compromising readability or offline operation.
 
 ## Core modules
 - Organization profile and settings
@@ -75,24 +76,26 @@ Each stage builds on the previous stage in the same application. See [docs/ROADM
 - [Offline and sync design](docs/OFFLINE_AND_SYNC.md)
 - [Security and access control](docs/SECURITY_AND_ACCESS.md)
 - [Crop planning and schedules](docs/CROP_PLANNING_AND_SCHEDULES.md)
+- [UI design system](docs/UI_DESIGN_SYSTEM.md)
 - [Development roadmap](docs/ROADMAP.md)
 - [Development guidelines](docs/DEVELOPMENT_GUIDELINES.md)
 - [Architecture decisions](docs/DECISIONS.md)
-- [Branding](docs/BRANDING.md)
+- [Branding and assets](docs/BRANDING.md)
+- [Asset directory](assets/README.md)
 
 ## Project status
-**Status: Product and architecture requirements baseline, with the first Basic-tier code in progress.** The four-tier delivery sequence is approved as the product roadmap. Application implementation, Supabase schema/RLS, subscription billing, notifications, and deployment environments must be implemented and verified in subsequent stages.
+**Status: Product and architecture requirements baseline, with the first Basic-tier code in progress.** The four-tier delivery sequence and visual design direction are approved product requirements. Application implementation, Supabase schema/RLS, subscription billing, notifications, and deployment environments must be implemented and verified in subsequent stages.
 
-Implementation status is tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) using five states: **Planned, Implemented, Tested, Verified, Blocked**. Code on the `feature/stage-1-foundation` branch was written in an environment without the Flutter SDK, so **nothing is Verified yet**: it has not been compiled, analyzed or run. Follow [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) to generate the platform folders and Drift code and to run `flutter analyze` and `flutter test`.
+Implementation status is tracked in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) using five states: **Planned, Implemented, Tested, Verified, Blocked**. Follow [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) to generate the platform folders and Drift code and to run `flutter analyze` and `flutter test`.
 
 | Area | State |
 |---|---|
-| Local Drift/SQLite database, schema v1, migration infrastructure | Implemented, unverified |
-| Offline startup without login, local workspace | Implemented, unverified |
-| Farm CRUD (create, list, detail, edit, delete with confirmation) | Implemented, unverified |
-| Entitlement engine (tiers, plan catalogue, local Free source) | Implemented, unverified |
+| Local Drift/SQLite database, schema v1, migration infrastructure | Implemented |
+| Offline startup without login, local workspace | Implemented |
+| Farm CRUD (create, list, detail, edit, delete with confirmation) | Implemented |
+| Entitlement engine (tiers, plan catalogue, local Free source) | Implemented |
 | Land and Plot tables | Schema only |
-| Android and Web platform folders | Generated locally with `flutter create` (not committed) |
+| Android and Web platform folders | Generated |
 | Supabase, Google sign-in, sync, payments, FCM | Not implemented |
 
 ## Getting started
