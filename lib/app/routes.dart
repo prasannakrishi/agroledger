@@ -8,6 +8,7 @@ import '../features/farms/farm_form_page.dart';
 import '../features/startup/splash_binding.dart';
 import '../features/startup/splash_page.dart';
 import '../features/startup/startup_language_page.dart';
+import 'app_setup/presentation/presentation.dart';
 
 abstract final class Routes {
   static const String splash = '/';
@@ -16,6 +17,7 @@ abstract final class Routes {
   static const String farmNew = '/farms/new';
   static const String farmDetail = '/farms/:id';
   static const String farmEdit = '/farms/:id/edit';
+  static const String appSetup = '/app-setup';
 
   static String farmDetailPath(String id) => '/farms/$id';
   static String farmEditPath(String id) => '/farms/$id/edit';
@@ -52,6 +54,10 @@ abstract final class AppPages {
       name: Routes.farmDetail,
       page: () => const FarmDetailPage(),
       binding: FarmDetailBinding(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.appSetup,
+      page: () => const WizardController(),
     ),
   ];
 }
