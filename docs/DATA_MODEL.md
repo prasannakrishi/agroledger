@@ -121,3 +121,16 @@ Android device contacts are an optional local import source for Free/local use. 
 Do not use a Party-level `crop_season_id`. Season association belongs on the operational/financial transaction only when that transaction is related to a production cycle. Party browsing has no Season-wise filter.
 
 Detailed behavior is specified in [PARTY_MANAGEMENT_SPEC.md](PARTY_MANAGEMENT_SPEC.md).
+
+
+## 11. Attendance and labour records
+
+Attendance uses Party IDs from the shared Party master; do not create a second worker identity store. A Party may have Worker and Contractor roles. Employee and Worker remain distinct roles.
+
+The logical attendance/work model must distinguish:
+- **Attendance record:** work date, participating Party, Present/Absent status, optional check-in/check-out and one break entry.
+- **Work record:** work description, main/payable Party (for contractor work), participating worker Party IDs, optional Farm/Season/Crop/activity references, quantity, unit, rate, total, and optional equal-share display setting.
+- **Wage accrual/payable:** amount owed to the payable Party, kept separate from payment settlement.
+- **Payment:** references and settles the relevant payable; do not duplicate expense recognition.
+
+Wage modes are Daily Wage, Enter Wage Each Day, Attendance Only, and Quantity × Rate. Quantity × Rate is shared by weight, hours, overtime, and other measured work. Save the unit, quantity, rate, and calculated amount as a historical snapshot. See [ATTENDANCE_SPEC.md](ATTENDANCE_SPEC.md) for the approved product rules.
