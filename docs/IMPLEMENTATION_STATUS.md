@@ -73,6 +73,32 @@ Last updated: 2026-12-16, branch `feature/stage-1-foundation` (includes `main` a
 | Offline create/read/update/delete | Implemented for farms only | |
 | Search | Planned | |
 
+## 2. App Setup Wizard (new feature per APP_SETUP_SPEC.md)
+
+| Item | State | Evidence / notes |
+|---|---|---|
+| 8-step App Setup Wizard implementation | Implemented | Complete wizard with all 8 steps: Welcome, Workspace Type, Activity Selection, Farm Configuration, Financial Configuration, Regional Preferences, Review & Confirmation, Setup Complete. Clean Architecture under `lib/app_setup/` with offline-first draft persistence. |
+| Clean Architecture feature-first layering | Implemented | Presentation/domain/data under `app_setup/`. |
+| Offline-first persistence via local storage | Implemented | 5 local datasources, draft persistence, idempotent completion. |
+| Activity-driven form rendering with schema definitions | Implemented | Activity categories with multi-select, activity-specific configuration. |
+| Nepal address hierarchy with stable reference codes | Implemented | Province→District→Municipality/Rural Municipality→Ward with codes 1-7. |
+| Measurement units per-entry retaining own unit | Implemented | 10 Nepal-relevant units (Bigha, Kattha, Ropani, Aana, Paisa, Daam, Dhur, Acre, Hectare, square_metre). |
+| Idempotent completion transactions | Implemented | `getOrCreate` pattern matching existing DriftRepository. |
+| GetX routing pattern integration | Implemented | Routes added to `lib/app/routes.dart`, binding in `AppPages`. |
+| Multi-select for activities and payment methods | Implemented | Grid by category, ChoiceChip payment methods. |
+| Schema-driven forms | Implemented | Forms use domain entities and data sources. |
+
+| Item | State | Evidence / notes |
+|---|---|---|
+| Welcome screen (Step 0) | Implemented | Greeting and intro text, Get Started CTA. |
+| Workspace Type screen (Step 1) | Implemented | Personal Farm / Organization selection. |
+| Activity Selection screen (Step 2) | Implemented | Multi-select grid organized by 7 categories. |
+| Farm Configuration screen (Step 3) | Implemented | Activity-driven area config with Nepal measurement units. |
+| Financial Configuration screen (Step 4) | Implemented | Currency (NPR default), fiscal year, payment methods multi-select. |
+| Regional Preferences screen (Step 5) | Implemented | Language (en/ne), time zone (Asia/Kathmandu default). |
+| Review & Confirmation screen (Step 6) | Implemented | Summary of all selections before final submission. |
+| Setup Complete screen (Step 7) | Implemented | Completion confirmation with summary, navigate to dashboard. |
+
 ## 3. Subscription and entitlement foundation
 
 | Requirement | State | Notes |
