@@ -121,3 +121,12 @@ The detailed ledger interaction and settlement rules should follow the common fi
 - Role, Transaction, Status, and Balance filters are available.
 - No Season-wise Party filter exists.
 - All core Party functions work offline after data is imported/saved.
+
+
+## 10. Attendance and workforce linkage
+
+Attendance and Worker Settings reuse this Party master. Adding a worker from Attendance must either select an existing Party or create a Party with the Worker role; it must not create an independent duplicate worker identity. Contractor is also a Party role and may coexist with Worker or other roles.
+
+For contractor-led daily work, the attendance/work record references the contractor as the payable Party and separately references each participating worker Party. Each person's attendance is recorded, but the contract amount is payable to the contractor only. The optional Equally Divided setting is an informational per-person share calculation; it does not create individual payables.
+
+See [ATTENDANCE_SPEC.md](ATTENDANCE_SPEC.md) for the full attendance and wage rules.
