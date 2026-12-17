@@ -222,3 +222,27 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Web/desktop platform delivery timing.
 - Entitlement semantics for `pastDue`/`trial` and the bounded offline entitlement-cache policy (ADR-016).
 - Biometric consent/legal basis, supported signature-pad/IoT/GPS hardware, AI provider (Max/Ultra, later).
+
+
+## ADR-019 — Attendance, contractor labour, and unified wage calculation
+**Status:** Accepted — 2026-12-17
+
+**Context:** Attendance must support individual daily labour and contractor-led teams, while keeping worker identity in the shared Party master and avoiding separate wage engines for weight, hours, and overtime.
+
+**Decision:**
+- Attendance uses the shared Party master as the identity source. A Party can have Worker and/or Contractor roles; adding a worker through Attendance must create or link a Party, not a duplicate worker identity.
+- Attendance statuses are Present and Absent. Paid Leave and Unpaid Leave are not included in the current design. No separate empty-state screen is required; the normal Attendance screen remains usable with an empty list and an Add Worker action.
+- Worker wage configurations are Daily Wage, Enter Wage Each Day, Attendance Only, and Quantity × Rate.
+- Quantity × Rate is the single variable-work calculation mechanism. It covers weight-based work, hourly work, overtime, and measured/job work. Formula: quantity × rate. Units include Trolley, Kg, Hr, Quintal, Kattha, Bigha, Day, and Bora. Users can add reusable custom units. Historical entries retain the unit/rate/value used at the time.
+- Check-in and Check-out are part of the attendance record. The design supports one check-in, one check-out, and a single break entry; net working time can be calculated. Multiple time entries and a separate time-edit history are excluded. Advanced check-in/out and automatic time-based capabilities are subscription-gated Pro features; the underlying record structure should be extensible.
+- Overtime is not a separate wage type. Record overtime quantity in Hr and calculate it through Quantity × Rate.
+- Daily contractor/team work records the main contractor Party and the actual participating worker Parties for that day. Team membership is selected per daily attendance/work record; no permanent fixed team is assumed.
+- Each participating person's attendance is recorded individually. The contract/work amount is payable only to the main contractor Party. An optional Equally Divided toggle displays the equal per-person share, but does not create separate worker payables or split the contractor's payable.
+- Work details may link to Farm, Season, Crop, and operational activity. Attendance creates wage payable/accrual; payment is recorded separately and settles the Party payable. Avoid duplicate expense/payment accounting entries.
+- Attendance, work, and wage data must work offline. Paid cloud sync/backup follows the platform's subscription architecture.
+
+**Consequences:**
+- Attendance and wage records reference stable Party IDs.
+- Quantity/rate/unit values and calculated totals must be snapshotted on saved work records.
+- Contractor work requires a distinction between participating workers and the payable Party.
+- See `ATTENDANCE_SPEC.md`, `PARTY_MANAGEMENT_SPEC.md`, and `DATA_MODEL.md`.
