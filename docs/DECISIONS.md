@@ -246,3 +246,28 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Quantity/rate/unit values and calculated totals must be snapshotted on saved work records.
 - Contractor work requires a distinction between participating workers and the payable Party.
 - See `ATTENDANCE_SPEC.md`, `PARTY_MANAGEMENT_SPEC.md`, and `DATA_MODEL.md`.
+
+
+## ADR-020 — Owner → Sites → concurrent Activities / Production Cycles
+**Status:** Accepted and LOCKED — 2026-12-18
+
+**Context:** The prior documentation described incompatible universal hierarchies (`Organization → Site → Plot → Crop Season` and `Workspace → Farm → Land → Plot`). The product must support crop and non-crop agricultural operations with accurate activity-level operational and financial calculations.
+
+**Decision:**
+- The canonical logical hierarchy is `Organization OR Individual (owner/workspace) → Multiple Sites → Multiple concurrent Activities / Production Cycles`.
+- Organization and Individual are alternative owner/workspace types. Login identity is separate from the owner/workspace record. Free Individual use remains local-only/offline-capable without mandatory login.
+- A Site is a physical or operational location. Site count is governed by configurable subscription entitlements; no unapproved numeric quota may be hardcoded.
+- A Site may contain multiple simultaneous Activities / Production Cycles, including crop, dairy, livestock, poultry, aquaculture, orchard, nursery, and future configurable types.
+- Activity / Production Cycle is the primary operational and attributable cost/output accounting unit. Each type owns its lifecycle, logs, inputs, labour allocation, production/output and attributable financial results.
+- Land and Plot are optional physical resources. Plot is never a mandatory parent for non-land-based activities.
+- Crop Season is crop-specific; it is not a universal lifecycle required by dairy, poultry, livestock, aquaculture or other activity types.
+- Shared income, expenses, purchases, payments, receivables, payables, inventory, production, sales and reporting capabilities are reusable across activity types. Type-specific workflows remain modular.
+- Transactions may be owner-, Site- or Activity-scoped according to their business meaning. Genuine overhead/shared transactions need not be forced onto an Activity.
+- Production completion does not automatically close later sales, income collection, inventory or financial settlement.
+- Owner-level reports consolidate Sites; Site-level reports consolidate Activities; Activity-level reports provide operational and financial detail.
+- This is the authoritative logical model. Existing schema names/relationships may remain during transition, but any schema migration must be explicit, tested and preserve historical records.
+
+**Consequences:**
+- `docs/DOMAIN_ARCHITECTURE.md` is the canonical detailed domain architecture.
+- Older universal hierarchy statements are superseded where they conflict with ADR-020.
+- Before changing Drift tables/domain entities, prepare a current-schema mapping and tested migration plan. Do not perform an unreviewed destructive rename or data migration.
