@@ -14,20 +14,22 @@ Make farm-business management organized, measurable, and data-driven. AgroLedger
 
 Workers are maintained as operational records. A worker does not need an AgroLedger login to be registered, assigned, or included in attendance.
 
-## 3. Organization structure
+## 3. Workspace and Site structure
 
-`Organization → Sites/Farms → Plots → Crop Seasons`
+`Workspace (Organization OR Individual) → Site (Farm → Land → Plot, where applicable) → Season / Production Cycle (active Crop / Product)`
 
-- An Organization represents one agricultural business.
-- A Site/Farm is an operational location belonging to an Organization.
-- A Plot is a defined field or sub-area within a Site.
-- A Crop Season represents a crop cycle assigned to a Site and optionally one or more Plots.
-- Workers belong to the Organization and may be assigned to multiple Sites.
+- A Workspace is the top-level owner and data boundary. Its type is Organization or Individual.
+- For an Individual workspace, the Individual is the owner and login user when authenticated; do not create a duplicate owner identity. Free local use can start without login.
+- For an Organization workspace, the Organization owns the workspace; authenticated users access it through membership and role permissions.
+- A Site is a farm/location. Farm, Land and Plot describe its physical subdivisions where relevant; Land/Plot are optional for facilities and non-land-based production.
+- Each Site can have multiple concurrent Seasons / Production Cycles. A Season represents an active crop, product, batch or other production cycle.
+- Shared financial workflows serve every production type; type-specific operations remain modular.
+- Workers/Parties are workspace-scoped and may be assigned to relevant Sites and production cycles.
 
 ## 4. Main workflows
 
-1. Create or open a local Organization.
-2. Configure its profile, Sites, Plots, and Crop Seasons.
+1. Create or open a local Workspace as an Individual or Organization.
+2. Configure its profile, Sites (Farm/Land/Plot where applicable), and active Seasons / Production Cycles.
 3. Register workers and assign them to Sites.
 4. Plan crop operations, labor, inputs, budgets, and expected production.
 5. Schedule work and assign responsible app users.
@@ -41,7 +43,7 @@ Workers are maintained as operational records. A worker does not need an AgroLed
 - No login requirement for Free local use.
 - Google authentication is for cloud identity/access; it does not itself grant a paid subscription.
 - Basic is the first paid tier; Pro, Max, and Ultra progressively add advanced, smart, and enterprise capabilities.
-- Subscription belongs to the Organization, not an individual staff member.
+- Subscription and cloud entitlements belong to the Workspace. For an Organization workspace, the Organization is the subscription owner; for an Individual workspace, the Individual is the owner.
 - Existing local and historical data must not be silently deleted when a plan expires or is downgraded.
 - Organization data must never leak across workspaces.
 - Historical records should remain auditable.

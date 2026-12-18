@@ -1,21 +1,29 @@
 # Data Model and Record Conventions
 
-## 1. Tenant hierarchy
+## 1. Workspace, Site and Production hierarchy
 
-> **Terminology note (ADR-014, 2026-12-16):** the local Drift schema implemented so far uses `Workspace → Farm → Land → Plot`. A *Workspace* is the local stand-in for an Organization, and a *Farm* is what this document calls a *Site/Farm*; *Land* is an additional level between Farm and Plot. The cloud-model text below still says Organization/Site until the owner reconciles the terminology (listed under "Open decisions" in `DECISIONS.md`). Do not rename either side without that approval.
+The canonical hierarchy is:
 
-`Organization → Site → Plot → Crop Season`
+```text
+Workspace (Organization OR Individual)
+  └── Site (Farm → Land → Plot, where applicable)
+        └── Season / Production Cycle (active Crop / Product)
+```
 
-Workers are Organization-scoped and may be assigned to more than one Site. A Crop Season belongs to an Organization and Site; plot assignments may be one-to-many depending on the crop workflow.
-
-The cloud model uses normalized PostgreSQL tables and foreign keys. The local Drift/SQLite schema mirrors the business entities needed for offline operation, with local-only sync metadata kept separate where appropriate.
+- Workspace is the top-level ownership and data boundary. Its type is `organization` or `individual`.
+- In an Individual workspace, the Individual is the owner/principal and the login user when authenticated. Do not duplicate the same person in a separate owner table. A Free local workspace may use a locally generated principal without login.
+- In an Organization workspace, the Organization is the owner/principal; app users are authorized through organization membership and roles.
+- Site is the farm/location boundary. Farm, Land and Plot may represent physical subdivisions; Land/Plot are optional and must not be required by non-land-based production.
+- A Site may have multiple concurrent Seasons / Production Cycles. Season represents an active crop, product, batch or other production cycle with type-specific details.
+- Workers and Parties are Workspace-scoped; they may be assigned to Sites and linked to Seasons / Production Cycles where relevant.
+- The local Drift/SQLite schema and PostgreSQL cloud model must preserve the same business meaning while allowing platform-specific storage details.
 
 ## 2. PostgreSQL table conventions
 
 - Use UUID primary keys for cloud entities. Generate stable client-side UUIDs before local save so the same ID is retained during synchronization.
-- Every Organization-owned table must have a non-null `organization_id`.
-- Use tenant-aware foreign keys and constraints so related records cannot accidentally cross Organizations.
-- Add nullable `site_id`, `plot_id`, and `crop_season_id` only where the entity's scope requires them.
+- Every Workspace-owned table must carry a non-null `workspace_id`. Organization-specific membership tables may additionally carry `organization_id`.
+- Use Workspace-aware foreign keys and constraints so related records cannot accidentally cross Workspaces.
+- Add nullable `site_id`, `land_id`, `plot_id`, and `season_id` only where the entity's scope requires them.
 - Use `timestamptz` for persisted instants and retain local business date/time/timezone where farm operations require calendar semantics.
 - Use `numeric(p,s)` or integer minor units for money; define currency and rounding rules. Never use floating-point for financial amounts.
 - Use explicit indexes for common filters and joins; validate indexes against actual query plans and usage.
@@ -28,10 +36,10 @@ Business records should use these fields where applicable:
 | Field | Purpose |
 |---|---|
 | `id` | Stable UUID primary key |
-| `organization_id` | Owning Organization; required for tenant-owned records |
+| `workspace_id` | Owning Workspace; required for workspace-owned records |
 | `site_id` | Related Site; nullable for organization-wide records |
 | `plot_id` | Related Plot; nullable where not relevant |
-| `crop_season_id` | Related Crop Season; nullable where not relevant |
+| `season_id` | Related Season / Production Cycle; nullable where not relevant |
 | `created_at` | Creation timestamp |
 | `updated_at` | Last modification timestamp |
 | `created_by` | Creating app user or local actor reference |
@@ -43,20 +51,19 @@ Local Drift tables may use Dart-style field names if mapping is explicit and con
 
 ## 4. Core relational entities
 
-- **profiles:** app-user profile linked to Supabase Auth user ID.
-- **organizations:** business profile, preferences, designated owner identity, and subscription relationship.
-- **organization_members:** user-to-Organization membership, role, capabilities, status, and assigned scope.
-- **organization_owner_identities:** unique mapping for the single designated Google owner identity per Organization.
-- **sites / plots:** farm locations and field subdivisions.
-- **crop_seasons:** crop, variety, dates, status, Site/Plot links, targets, and plans.
-- **workers:** Organization-owned worker records, active/archive status, and contact details.
+- **profiles:** authenticated app-user profiles. An Individual workspace may map its principal to the same authenticated user; an Organization workspace has multiple authorized member profiles.
+- **workspaces:** stable owner boundary with type `individual` or `organization`, owner/profile reference, settings and subscription relationship.
+- **organization_members:** user-to-Organization membership, role, capabilities, status and assigned scope; only relevant to Organization workspaces.
+- **sites / farms / lands / plots:** physical and operational location structure. Farm/Land/Plot subdivisions are optional according to the Site's actual structure.
+- **seasons / production_cycles:** active crop/product/batch or other production cycle linked to Workspace and Site, with type-specific configuration and lifecycle.
+- **workers:** Workspace-owned worker records, active/archive status, and contact details.
 - **worker_site_assignments:** many-to-many assignment of workers to Sites.
 - **attendance:** worker, work date, attendance status, shift/work details, and wage calculation references.
 - **schedules:** planned operation, date/time, Site/Plot, assigned app user, worker assignments, status, and actual completion.
 - **expenses:** category, amount, date, payee/reference, attachments, and accounting status.
 - **purchases:** supplier, items, quantities, gross/paid/outstanding amounts.
 - **payments:** cash/bank/payment transaction and the payable/receivable it settles.
-- **parties:** one Organization/workspace-owned shared contact master with multiple roles (Customer, Supplier, Employee, Worker, Contractor, Service Provider, Landowner, Other); role-specific details are modeled separately. Transactions reference the stable Party ID. Do not maintain duplicate customer and supplier masters for the same party.
+- **parties:** one Workspace-owned shared contact master with multiple roles (Customer, Supplier, Employee, Worker, Contractor, Service Provider, Landowner, Other); role-specific details are modeled separately. Transactions reference the stable Party ID. Do not maintain duplicate customer and supplier masters for the same party.
 - **production_records:** crop/season, quantity, quality, unit, date, and storage/location.
 - **sales:** customer, product/production reference, quantity, rate, total, and settlement status.
 - **audit_logs:** sensitive changes and financial actions.
@@ -72,15 +79,13 @@ Attendance may generate labor payable according to wage settings. Payment entrie
 
 For synchronized financial records, prefer reversal/adjustment entries or auditable soft deletion over destructive hard deletion. Use database transactions for multi-row financial operations.
 
-## 6. Identity and ownership
+## 6. Identity and Workspace ownership
 
-A worker record is not an authentication identity. App users and Organization memberships are separate concepts. The Supabase Auth user UUID is the canonical cloud actor identity. Keep a mapping between stable local IDs and cloud IDs only where needed; preferably create client UUIDs that remain identical in both stores.
-
-Never rely on a display sequence or human-readable number as the database primary key.
+A Workspace is either an Organization or an Individual. For an Individual workspace, the Individual is the owner/principal and, when authentication is enabled, the same person is the login user; do not create a duplicate owner identity. For an Organization workspace, the Organization owns the data and authenticated users are linked through membership and role records. A worker Party is not an authentication identity. Use stable IDs for Workspace, Site, Season / Production Cycle and Party records; never rely on display sequences as primary keys.
 
 ## 7. Local versus cloud schema
 
-Drift/SQLite is optimized for local queries, offline transactions, and sync metadata. PostgreSQL is the authoritative shared cloud store for paid Organizations. Keep entity meaning and stable IDs consistent, but local-only columns (sync state, retry counters, local workspace key) do not need to exist in cloud business tables.
+Drift/SQLite is optimized for local queries, offline transactions, and sync metadata. PostgreSQL is the authoritative shared cloud store for paid Workspaces. Keep entity meaning and stable IDs consistent, but local-only columns (sync state, retry counters, local workspace key) do not need to exist in cloud business tables.
 
 Do not assume SQLite and PostgreSQL have identical SQL types or migration behavior. Maintain separate, tested migration paths.
 
@@ -92,7 +97,7 @@ Before implementation, define required fields, units, decimal precision, currenc
 The setup model supports the approved guided local wizard without duplicating signup data.
 
 - Signup-owned user/profile fields remain canonical; setup must not create duplicate owner name, mobile, organization name, registration number, or other already-captured profile fields.
-- A workspace has type personal_farm or organization and a stable local UUID. Store the fixed current country code NP.
+- A Workspace has type `individual` or `organization` and a stable local UUID. If the current implementation uses `personal_farm` as a legacy enum, map it to `individual` deliberately. Store the fixed current country code NP.
 - Store Nepal address components using stable codes/IDs where available: province, district, municipality/rural municipality, ward, and optional local address.
 - Store selected activity category IDs and activity IDs as normalized workspace configuration. Catalogue entries are configuration-driven, localized, versioned, and extensible.
 - Store activity-specific farm configuration separately so the next step can render fields from selected activity definitions.

@@ -10,8 +10,7 @@ The architecture is provider-aware but not provider-coupled: domain contracts mu
 
 ## 1A. Authoritative domain hierarchy
 
-The locked logical domain hierarchy is **Organization OR Individual owner/workspace → Multiple Sites → Multiple concurrent Activities / Production Cycles**. Activity / Production Cycle is the primary operational and attributable cost/output unit. Land/Plot are optional physical resources; Crop Season is crop-specific, not universal. Shared accounting is reusable across activity types. See [DOMAIN_ARCHITECTURE.md](DOMAIN_ARCHITECTURE.md) and ADR-020 in [DECISIONS.md](DECISIONS.md). Older schema and folder names may remain during transition; do not perform destructive renames without an explicit tested migration.
-
+The canonical model is **Workspace (Organization OR Individual) → Site (Farm → Land → Plot where applicable) → Season / Production Cycle (active Crop / Product)**. An Individual is the workspace owner and login user when authenticated; an Organization is the workspace owner with authorized login users linked through membership. A Site may contain multiple concurrent production cycles. Land/Plot are optional physical subdivisions, and Season is the shared active crop/product/production-cycle concept with type-specific workflows. Shared accounting is reusable across production types. See [DOMAIN_ARCHITECTURE.md](DOMAIN_ARCHITECTURE.md) and revised ADR-020 in [DECISIONS.md](DECISIONS.md).
 ## 2. Application layers
 
 - **Presentation:** Flutter screens/widgets and GetX controllers. Controllers coordinate UI state only.
@@ -78,19 +77,21 @@ lib/
 - Database name: `agroledger_<environment>.sqlite` (platform-specific database directory).
 
 Workspace isolation:
-- Paid workspace: `environment|userId|organizationId`
-- Free workspace: `environment|localOwnerId|organizationId`
-
-The local owner identifier must be generated and stored safely by the app; it is not a cloud authentication UID. Switching accounts or Organizations must switch workspace scope. Logging out must not delete local business data. Local workspace ownership and database encryption/key management must be explicitly designed before storing sensitive production data.
+- Every local business record belongs to a stable `workspaceId`.
+- Individual workspace: the local owner identity represents the Individual principal; when authenticated, it maps to that same user's identity. Do not create a second Individual owner record.
+- Organization workspace: the Organization ID is the workspace boundary; authorized users are linked through organization membership and roles.
+- Site and Season / Production Cycle IDs scope records below the Workspace where their business meaning requires it.
+- Switching between workspaces must switch data scope. Logging out must not delete local business data.
+- Free Individual use remains local-only/offline-capable without mandatory authentication. Local workspace identity must be generated and persisted safely.
 
 ## 5. Supabase cloud services
 
 - **Supabase Auth:** Google OAuth for paid cloud access and authorized members. Supabase Auth user ID is the canonical authenticated identity in the application backend.
-- **PostgreSQL:** relational Organization-scoped cloud records, constraints, indexes, transactions, reporting queries, and audit data.
+- **PostgreSQL:** relational Workspace-scoped cloud records, constraints, indexes, transactions, reporting queries, and audit data.
 - **Row Level Security (RLS):** mandatory tenant and membership boundary on every client-accessible tenant table.
 - **Database functions/RPC:** transactional operations and invariants that must execute atomically in PostgreSQL.
 - **Edge Functions:** privileged orchestration, subscription/payment webhooks, invitation workflows, and integrations that require server-side secrets. Do not move every CRUD operation into a function unnecessarily.
-- **Supabase Storage:** private buckets for organization logos, receipts, and attachments; object paths and policies must enforce Organization membership.
+- **Supabase Storage:** private buckets for workspace logos, receipts, and attachments; object paths and policies must enforce Workspace authorization.
 - **Realtime:** optional enhancement for live updates; it must not replace local-first reads or the durable sync protocol.
 
 Do not put Supabase service-role keys or other privileged secrets in the Flutter application. The app may use the project URL and publishable/anon key with authenticated sessions and correctly configured RLS.
@@ -103,27 +104,26 @@ Use normalized PostgreSQL tables with UUID primary keys and tenant-aware foreign
 - `organizations`
 - `organization_members`
 - `organization_owner_identities` (one designated owner identity per Organization)
-- `sites`, `plots`, `crop_seasons`
+- `workspaces`, `sites`, optional `lands`/`plots`, `seasons` / `production_cycles`
 - `workers`, `worker_site_assignments`
 - `attendance`, `schedules`
 - `expense_categories`, `expenses`, `parties`, `party_roles`, `purchases`, `payments`
 - `production_records`, `sales`
 - `notifications`, `audit_logs`, `sync_operations`
-- `subscription_plans`, `organization_subscriptions`, `subscription_payments`
+- `subscription_plans`, `workspace_subscriptions`, `subscription_payments`
 
-Use explicit foreign keys, uniqueness constraints, check constraints, and indexes. Each tenant-owned table must include `organization_id`. Add `site_id` and `crop_season_id` where applicable. Avoid duplicating the Organization hierarchy as deeply nested JSON documents.
+Use explicit foreign keys, uniqueness constraints, check constraints, and indexes. Each Workspace-owned table must include `workspace_id`; Organization membership tables may also include `organization_id`. Add `site_id` and `season_id` where applicable. Avoid duplicating the Organization hierarchy as deeply nested JSON documents.
 
 The detailed entity conventions are in [DATA_MODEL.md](DATA_MODEL.md).
 
-## 7. Google identity and Organization ownership
+## 7. Authentication and Workspace ownership
 
-One designated Google Account is linked to each Organization as its owner identity; multiple authorized app users may join the Organization with their own identities. These are separate concepts:
-- Supabase Auth authenticates each app user.
-- `organization_members` authorizes the user in a specific Organization.
-- A unique owner-identity mapping identifies the designated Google owner account.
-- Subscription entitlement belongs to the Organization, not the Google account or individual member.
-
-A user's Google provider identity must not be used as a substitute for Organization membership checks.
+Workspace ownership and login authorization follow ADR-020:
+- For an Individual workspace, the Individual is the owner/principal and the login user when authentication is enabled. Avoid a duplicate Individual owner record.
+- For an Organization workspace, the Organization is the owner/principal. Supabase Auth authenticates each app user; `organization_members` authorizes that user in the Organization.
+- A designated Organization owner identity may be represented separately from membership when required for ownership transfer and subscription administration.
+- Subscription entitlement belongs to the Workspace: the Organization for an Organization workspace or the Individual for an Individual workspace.
+- Google provider identity is an authentication mechanism, not a substitute for workspace membership or authorization.
 
 ## 8. Notifications
 
