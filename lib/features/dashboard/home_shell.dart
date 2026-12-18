@@ -7,6 +7,7 @@ import '../../domain/entities/workspace.dart';
 import '../../shared/widgets/app_card.dart';
 import '../about/about_page.dart';
 import '../farms/farm_list_page.dart';
+import '../more/more_page.dart';
 import 'dashboard_page.dart';
 
 /// Professional responsive navigation shell matching the modern AgroLedger design.
@@ -20,6 +21,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   static const double _wideBreakpoint = 900;
   static const int _farmsIndex = 2;
+  static const int _moreIndex = 5;
 
   int _index = 0;
 
@@ -29,6 +31,7 @@ class _HomeShellState extends State<HomeShell> {
     _Destination('Farms', Icons.agriculture_outlined, Icons.agriculture),
     _Destination('Entries', Icons.menu_book_outlined, Icons.menu_book),
     _Destination('About', Icons.info_outline, Icons.info),
+    _Destination('More', Icons.grid_view_outlined, Icons.grid_view),
   ];
 
   Widget _page() {
@@ -43,6 +46,10 @@ class _HomeShellState extends State<HomeShell> {
         return const FarmListPage();
       case 3:
         return const Center(child: Text('Entries Module'));
+      case 4:
+        return const AboutPage();
+      case _moreIndex:
+        return const MorePage();
       default:
         return const AboutPage();
     }
@@ -65,7 +72,6 @@ class _HomeShellState extends State<HomeShell> {
                 onPressed: () => Scaffold.of(context).openDrawer(),
               ),
             ),
-            // Always show selected farm / workspace name in the app bar with dropdown arrow
             title: Row(
               children: [
                 Text(
@@ -80,7 +86,6 @@ class _HomeShellState extends State<HomeShell> {
               ],
             ),
             actions: [
-              // Points / Sparkles Badge
               Container(
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -115,7 +120,6 @@ class _HomeShellState extends State<HomeShell> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                // Drawer Header matching screenshot
                 Container(
                   color: AppColors.primary,
                   padding: EdgeInsets.only(
@@ -139,22 +143,9 @@ class _HomeShellState extends State<HomeShell> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              workspace.name,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
+                            Text(workspace.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                             const SizedBox(height: 2),
-                            const Text(
-                              'Change book',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.white70,
-                              ),
-                            ),
+                            const Text('Change book', style: TextStyle(fontSize: 13, color: Colors.white70)),
                           ],
                         ),
                       ),
@@ -168,49 +159,26 @@ class _HomeShellState extends State<HomeShell> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildDrawerSection('MONEY', [
-                        _DrawerItem('Entries', Icons.receipt_long_outlined, () {
-                          setState(() => _index = 3);
-                          Navigator.pop(context);
-                        }),
-                        _DrawerItem('Reports', Icons.bar_chart_outlined, () {
-                          Navigator.pop(context);
-                        }),
+                        _DrawerItem('Entries', Icons.receipt_long_outlined, () { setState(() => _index = 3); Navigator.pop(context); }),
+                        _DrawerItem('Reports', Icons.bar_chart_outlined, () { Navigator.pop(context); }),
                       ]),
                       const SizedBox(height: 20),
                       _buildDrawerSection('CROPS & LAND', [
-                        _DrawerItem('My crops', Icons.eco_outlined, () {
-                          setState(() => _index = 1);
-                          Navigator.pop(context);
-                        }),
-                        _DrawerItem('Farms', Icons.agriculture_outlined, () {
-                          setState(() => _index = _farmsIndex);
-                          Navigator.pop(context);
-                        }),
-                        _DrawerItem('Farm work', Icons.assignment_outlined, () {
-                          Navigator.pop(context);
-                        }, badge: 'PRO'),
+                        _DrawerItem('My crops', Icons.eco_outlined, () { setState(() => _index = 1); Navigator.pop(context); }),
+                        _DrawerItem('Farms', Icons.agriculture_outlined, () { setState(() => _index = _farmsIndex); Navigator.pop(context); }),
+                        _DrawerItem('Farm work', Icons.assignment_outlined, () { Navigator.pop(context); }, badge: 'PRO'),
                       ]),
                       const SizedBox(height: 20),
                       _buildDrawerSection('PEOPLE', [
-                        _DrawerItem('Attendance', Icons.assignment_turned_in_outlined, () {
-                          Navigator.pop(context);
-                        }),
-                        _DrawerItem('Parties', Icons.people_outline, () {
-                          Navigator.pop(context);
-                        }),
+                        _DrawerItem('Attendance', Icons.assignment_turned_in_outlined, () { Navigator.pop(context); }),
+                        _DrawerItem('Parties', Icons.people_outline, () { Navigator.pop(context); }),
                       ]),
                       const SizedBox(height: 20),
                       _buildDrawerSection('SETUP', [
-                        _DrawerItem('Crop list', Icons.list_alt_outlined, () {
-                          Navigator.pop(context);
-                        }),
-                        _DrawerItem('Categories', Icons.category_outlined, () {
-                          Navigator.pop(context);
-                        }),
-                        _DrawerItem('About', Icons.info_outline, () {
-                          setState(() => _index = 4);
-                          Navigator.pop(context);
-                        }),
+                        _DrawerItem('Crop list', Icons.list_alt_outlined, () { Navigator.pop(context); }),
+                        _DrawerItem('Categories', Icons.category_outlined, () { Navigator.pop(context); }),
+                        _DrawerItem('About', Icons.info_outline, () { setState(() => _index = 4); Navigator.pop(context); }),
+                        _DrawerItem('More', Icons.grid_view_outlined, () { setState(() => _index = _moreIndex); Navigator.pop(context); }),
                       ]),
                     ],
                   ),
@@ -227,11 +195,7 @@ class _HomeShellState extends State<HomeShell> {
                       onDestinationSelected: (i) => setState(() => _index = i),
                       destinations: [
                         for (final d in _destinations)
-                          NavigationRailDestination(
-                            icon: Icon(d.icon),
-                            selectedIcon: Icon(d.selectedIcon),
-                            label: Text(d.label),
-                          ),
+                          NavigationRailDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: Text(d.label)),
                       ],
                     ),
                     const VerticalDivider(width: 1),
@@ -248,11 +212,7 @@ class _HomeShellState extends State<HomeShell> {
                   indicatorColor: AppColors.primary.withOpacity(0.15),
                   destinations: [
                     for (final d in _destinations)
-                      NavigationDestination(
-                        icon: Icon(d.icon),
-                        selectedIcon: Icon(d.selectedIcon, color: AppColors.primary),
-                        label: d.label,
-                      ),
+                      NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon, color: AppColors.primary), label: d.label),
                   ],
                 ),
           floatingActionButton: _index == _farmsIndex
@@ -275,15 +235,7 @@ class _HomeShellState extends State<HomeShell> {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textMuted,
-              letterSpacing: 1.1,
-            ),
-          ),
+          child: Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textMuted, letterSpacing: 1.1)),
         ),
         AppCard(
           padding: EdgeInsets.zero,
@@ -298,38 +250,18 @@ class _HomeShellState extends State<HomeShell> {
                       children: [
                         Icon(items[i].icon, color: AppColors.primary, size: 20),
                         const SizedBox(width: 14),
-                        Expanded(
-                          child: Text(
-                            items[i].label,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
-                            ),
-                          ),
-                        ),
+                        Expanded(child: Text(items[i].label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark))),
                         if (items[i].badge != null)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              borderRadius: AppRadius.rSm,
-                            ),
-                            child: Text(
-                              items[i].badge!,
-                              style: const TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
-                            ),
+                            decoration: BoxDecoration(color: AppColors.accent, borderRadius: AppRadius.rSm),
+                            child: Text(items[i].badge!, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.black)),
                           ),
                       ],
                     ),
                   ),
                 ),
-                if (i < items.length - 1)
-                  const Divider(height: 1, color: AppColors.borderLight, indent: 50),
+                if (i < items.length - 1) const Divider(height: 1, color: AppColors.borderLight, indent: 50),
               ],
             ],
           ),
@@ -341,7 +273,6 @@ class _HomeShellState extends State<HomeShell> {
 
 class _Destination {
   const _Destination(this.label, this.icon, this.selectedIcon);
-
   final String label;
   final IconData icon;
   final IconData selectedIcon;
@@ -349,7 +280,6 @@ class _Destination {
 
 class _DrawerItem {
   const _DrawerItem(this.label, this.icon, this.onTap, {this.badge});
-
   final String label;
   final IconData icon;
   final VoidCallback onTap;

@@ -102,8 +102,8 @@ Use normalized PostgreSQL tables with UUID primary keys and tenant-aware foreign
 - `sites`, `plots`, `crop_seasons`
 - `workers`, `worker_site_assignments`
 - `attendance`, `schedules`
-- `expense_categories`, `expenses`, `suppliers`, `purchases`, `payments`
-- `customers`, `production_records`, `sales`
+- `expense_categories`, `expenses`, `parties`, `party_roles`, `purchases`, `payments`
+- `production_records`, `sales`
 - `notifications`, `audit_logs`, `sync_operations`
 - `subscription_plans`, `organization_subscriptions`, `subscription_payments`
 
@@ -171,3 +171,18 @@ The first-run experience is a dedicated, feature-first app_setup flow that creat
 - Keep future online/subscription setup extensible for Google Maps/GPS field marking and employee configuration without exposing these controls in the current local wizard.
 
 The detailed screen sequence, field rules, validation, and persistence requirements are authoritative in [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
+
+
+## 13. Party and contact integration boundaries
+
+The Party feature owns the shared Party master and role-specific profiles. Income, Expense, workforce, purchasing, and sales features reference Party IDs rather than maintaining duplicate customer/supplier contact masters.
+
+Keep contact providers behind interfaces:
+- Android device contacts are an optional local import provider.
+- Google Contacts is an optional Pro/paid provider requiring explicit account authorization and entitlement checks.
+- Provider adapters map contact data into Party import candidates; repositories perform duplicate matching and local persistence.
+- Core Party reads/writes and transaction entry must work without contact permissions, Google account access, or network connectivity.
+
+Do not request contacts permission at startup. Request it only after the user chooses Import from Contacts. Google sign-in and Google Contacts scopes are separate grants. Revoking a provider link must not delete the local Party or historical transaction data.
+
+See [PARTY_MANAGEMENT_SPEC.md](PARTY_MANAGEMENT_SPEC.md) for behavior and acceptance criteria.

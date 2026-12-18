@@ -56,7 +56,7 @@ Local Drift tables may use Dart-style field names if mapping is explicit and con
 - **expenses:** category, amount, date, payee/reference, attachments, and accounting status.
 - **purchases:** supplier, items, quantities, gross/paid/outstanding amounts.
 - **payments:** cash/bank/payment transaction and the payable/receivable it settles.
-- **suppliers / customers:** Organization-owned contact and account records.
+- **parties:** one Organization/workspace-owned shared contact master with multiple roles (Customer, Supplier, Employee, Worker, Contractor, Service Provider, Landowner, Other); role-specific details are modeled separately. Transactions reference the stable Party ID. Do not maintain duplicate customer and supplier masters for the same party.
 - **production_records:** crop/season, quantity, quality, unit, date, and storage/location.
 - **sales:** customer, product/production reference, quantity, rate, total, and settlement status.
 - **audit_logs:** sensitive changes and financial actions.
@@ -103,3 +103,34 @@ The setup model supports the approved guided local wizard without duplicating si
 - Do not add current-local-setup fields for map coordinates/polygons or employee/headcount breakdown. These are future online/subscription setup extensions.
 
 Setup progress is local and resumable. Workspace creation and completion must be idempotent. See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
+
+
+## 10. Party master and contact references
+
+Use a single `parties` entity for people and businesses that participate in operations or financial transactions. A Party may have multiple roles; role assignments must not create duplicate Party identities.
+
+Suggested logical structure:
+- `parties`: stable ID, display name, phone/contact details, address, notes, active status, timestamps, and optional source-contact metadata.
+- `party_roles` (or an equivalent normalized role collection): Party ID, role code, and role-specific status/metadata.
+- Role-specific detail records only where needed (for example Employee details and Worker wage classification). Employee and Worker are distinct roles.
+- Optional `party_contact_links`: Party ID, contact provider, provider account/reference ID, and last imported/linked metadata. Never make a provider contact ID the Party primary key.
+- Income/Expense and other relevant transactions reference `party_id`; they must not duplicate Party identity fields as their canonical counterparty record.
+
+Android device contacts are an optional local import source for Free/local use. Google Contacts is an optional Pro/paid integration requiring explicit OAuth scopes/consent. Imported contact data is copied into the local Party master and remains usable offline. Contact deletion/revocation must not delete Party records or historical transactions.
+
+Do not use a Party-level `crop_season_id`. Season association belongs on the operational/financial transaction only when that transaction is related to a production cycle. Party browsing has no Season-wise filter.
+
+Detailed behavior is specified in [PARTY_MANAGEMENT_SPEC.md](PARTY_MANAGEMENT_SPEC.md).
+
+
+## 11. Attendance and labour records
+
+Attendance uses Party IDs from the shared Party master; do not create a second worker identity store. A Party may have Worker and Contractor roles. Employee and Worker remain distinct roles.
+
+The logical attendance/work model must distinguish:
+- **Attendance record:** work date, participating Party, Present/Absent status, optional check-in/check-out and one break entry.
+- **Work record:** work description, main/payable Party (for contractor work), participating worker Party IDs, optional Farm/Season/Crop/activity references, quantity, unit, rate, total, and optional equal-share display setting.
+- **Wage accrual/payable:** amount owed to the payable Party, kept separate from payment settlement.
+- **Payment:** references and settles the relevant payable; do not duplicate expense recognition.
+
+Wage modes are Daily Wage, Enter Wage Each Day, Attendance Only, and Quantity × Rate. Quantity × Rate is shared by weight, hours, overtime, and other measured work. Save the unit, quantity, rate, and calculated amount as a historical snapshot. See [ATTENDANCE_SPEC.md](ATTENDANCE_SPEC.md) for the approved product rules.

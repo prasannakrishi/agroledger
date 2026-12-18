@@ -54,3 +54,14 @@ Initial delivery target: Flutter Android. Keep architecture compatible with futu
 After signup, users complete a guided setup for either a Personal Farm or Organization. Signup-captured details are reused, not requested again. The current local wizard is Nepal-only and includes categorized multi-select agricultural activities, activity-dependent farm configuration, Nepal address fields, total area and entry-specific units, selectable currency (NPR default), optional fiscal-year dates, multi-select payment methods, and regional preferences. It works offline and saves progress locally.
 
 Google Maps/GPS field marking and employee/headcount configuration are excluded from the current local setup and deferred to a future online/subscription-enabled organization setup. See [APP_SETUP_SPEC.md](APP_SETUP_SPEC.md).
+
+
+## 8. Production cycles, operations, and Party management
+
+A workspace supports multiple production/operational cycle types, including crop, aquaculture, dairy, livestock, poultry, orchard, and other configured activities. Shared financial workflows remain consistent across types. For crop production, a cycle starts with the first production operation and continues through harvest and bringing produce into farm custody; sales and income may continue after field production is complete.
+
+Use **Operations** as the generic activity-area name rather than **My Crop**.
+
+Maintain one shared Party master with multiple roles. Employee and Worker are distinct roles. Local users can import Android contacts; Pro/paid users may connect Google Contacts with explicit authorization. Party records remain local-first and are selectable/importable/creatable from Income and Expense entry forms. Party browsing uses All, Income, and Expenses tabs with Role, Transaction, Status, and Balance filters; there is no Season-wise Party filter.
+
+See [DASHBOARD_AND_SEASON_SPEC.md](DASHBOARD_AND_SEASON_SPEC.md), [PARTY_MANAGEMENT_SPEC.md](PARTY_MANAGEMENT_SPEC.md), and [FINANCIAL_CATEGORIES_SPEC.md](FINANCIAL_CATEGORIES_SPEC.md).
