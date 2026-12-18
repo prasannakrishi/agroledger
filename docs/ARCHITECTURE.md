@@ -87,11 +87,11 @@ Workspace isolation:
 ## 5. Supabase cloud services
 
 - **Supabase Auth:** Google OAuth for paid cloud access and authorized members. Supabase Auth user ID is the canonical authenticated identity in the application backend.
-- **PostgreSQL:** relational Organization-scoped cloud records, constraints, indexes, transactions, reporting queries, and audit data.
+- **PostgreSQL:** relational Workspace-scoped cloud records, constraints, indexes, transactions, reporting queries, and audit data.
 - **Row Level Security (RLS):** mandatory tenant and membership boundary on every client-accessible tenant table.
 - **Database functions/RPC:** transactional operations and invariants that must execute atomically in PostgreSQL.
 - **Edge Functions:** privileged orchestration, subscription/payment webhooks, invitation workflows, and integrations that require server-side secrets. Do not move every CRUD operation into a function unnecessarily.
-- **Supabase Storage:** private buckets for organization logos, receipts, and attachments; object paths and policies must enforce Organization membership.
+- **Supabase Storage:** private buckets for workspace logos, receipts, and attachments; object paths and policies must enforce Workspace authorization.
 - **Realtime:** optional enhancement for live updates; it must not replace local-first reads or the durable sync protocol.
 
 Do not put Supabase service-role keys or other privileged secrets in the Flutter application. The app may use the project URL and publishable/anon key with authenticated sessions and correctly configured RLS.
@@ -104,15 +104,15 @@ Use normalized PostgreSQL tables with UUID primary keys and tenant-aware foreign
 - `organizations`
 - `organization_members`
 - `organization_owner_identities` (one designated owner identity per Organization)
-- `sites`, `plots`, `crop_seasons`
+- `workspaces`, `sites`, optional `lands`/`plots`, `seasons` / `production_cycles`
 - `workers`, `worker_site_assignments`
 - `attendance`, `schedules`
 - `expense_categories`, `expenses`, `parties`, `party_roles`, `purchases`, `payments`
 - `production_records`, `sales`
 - `notifications`, `audit_logs`, `sync_operations`
-- `subscription_plans`, `organization_subscriptions`, `subscription_payments`
+- `subscription_plans`, `workspace_subscriptions`, `subscription_payments`
 
-Use explicit foreign keys, uniqueness constraints, check constraints, and indexes. Each tenant-owned table must include `organization_id`. Add `site_id` and `crop_season_id` where applicable. Avoid duplicating the Organization hierarchy as deeply nested JSON documents.
+Use explicit foreign keys, uniqueness constraints, check constraints, and indexes. Each Workspace-owned table must include `workspace_id`; Organization membership tables may also include `organization_id`. Add `site_id` and `season_id` where applicable. Avoid duplicating the Organization hierarchy as deeply nested JSON documents.
 
 The detailed entity conventions are in [DATA_MODEL.md](DATA_MODEL.md).
 
