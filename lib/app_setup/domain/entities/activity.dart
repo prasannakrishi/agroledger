@@ -42,6 +42,20 @@ class Activity {
   final String? category;
   final String? description;
 
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'name': name,
+        'category': category,
+        'description': description,
+      };
+
+  factory Activity.fromMap(Map<String, dynamic> map) => Activity(
+        id: map['id'] as String,
+        name: map['name'] as String,
+        category: map['category'] as String?,
+        description: map['description'] as String?,
+      );
+
   @override
   bool operator ==(Object other) =>
       identical(other, this) || other is Activity && id == other.id;
@@ -60,6 +74,11 @@ class Activity {
       ActivityCatalogue.other: 'Other',
     };
     return categories[id] ?? id;
+  }
+
+  /// Measurement unit for this activity, if applicable to farm configuration.
+  String? get measurementUnit {
+    return null; // Activities don't have measurement units at the catalogue level
   }
 
   /// All activity IDs within a given category.
@@ -205,7 +224,7 @@ class DairyActivityConfig extends ActivityEntity {
     required super.activityId,
     this.operationType,
     this.milkType,
-    this herdSize,
+    this.herdSize,
     this.dailyMilkYield,
     this.areaUnit,
     this.totalArea,
@@ -243,21 +262,21 @@ class AquacultureActivityConfig extends ActivityEntity {
     required super.activityId,
     this.aquacultureType,
     this.species,
-    this.StockingDensity,
+    this.stockingDensity,
     this.areaUnit,
     this.totalArea,
   });
 
   final String? aquacultureType;
   final String? species;
-  final double? StockingDensity;
+  final double? stockingDensity;
   final String? areaUnit;
   final double? totalArea;
 
   AquacultureActivityConfig copyWith({
     String? aquacultureType,
     String? species,
-    double? StockingDensity,
+    double? stockingDensity,
     String? areaUnit,
     double? totalArea,
   }) =>
@@ -265,7 +284,7 @@ class AquacultureActivityConfig extends ActivityEntity {
         activityId: activityId,
         aquacultureType: aquacultureType ?? this.aquacultureType,
         species: species ?? this.species,
-        StockingDensity: StockingDensity ?? this.StockingDensity,
+        stockingDensity: stockingDensity ?? this.stockingDensity,
         areaUnit: areaUnit ?? this.areaUnit,
         totalArea: totalArea ?? this.totalArea,
       );

@@ -1,11 +1,11 @@
-import '../../domain/entities/activity.dart';
-import '../../domain/entities/measurement.dart';
+import '../entities/activity.dart';
+import '../entities/measurement.dart';
 
 /// Validates activity selections and their associated configuration.
 class ActivityValidator {
   /// Validate that at least one activity is selected.
   static String? validateAtLeastOneSelected(List<Activity> activities) {
-    if (activities.isEmpty || activities.every((a) => a.id == ActivityCatalogue.other && a.description?.isEmpty ?? true)) {
+    if (activities.isEmpty || activities.every((a) => a.id == ActivityCatalogue.other && (a.description?.isEmpty ?? true))) {
       return 'At least one agricultural activity must be selected.';
     }
     return null;

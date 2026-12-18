@@ -1,5 +1,4 @@
 import '../../domain/entities/measurement.dart';
-import '../../domain/entities/unit_catalogue.dart';
 
 /// Local measurement data source with bundled Nepal-relevant unit catalogue.
 /// Each measurement retains its own unit code as required by the spec.

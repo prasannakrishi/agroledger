@@ -1,5 +1,4 @@
 import '../../domain/entities/address.dart';
-import '../../domain/repositories/activity_repository.dart';
 
 /// Local address data source with bundled Nepal administrative division catalogue.
 /// Works offline with stable reference codes.
@@ -58,8 +57,12 @@ class AddressLocalDataSource {
   /// Validate that the address hierarchy is consistent.
   bool isValidAddress(NepalAddress address) {
     if (address.province == null || address.district == null ||
-        address.municipality == null) return false;
-    if (address.ward != null && !WardCatalogue.isValidWard(address.ward!)) return false;
+        address.municipality == null) {
+      return false;
+    }
+    if (address.ward != null && !WardCatalogue.isValidWard(address.ward!)) {
+      return false;
+    }
     return true;
   }
 }

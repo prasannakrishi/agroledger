@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
+import 'package:get/get.dart';
+
+import '../wizard_controller.dart';
+import 'step_progress_indicator.dart';
 import '../../domain/entities/activity.dart';
 import '../../data/datasources/activity_local_datasource.dart';
 
 /// Activity Selection screen - Step 2 of the 8-step App Setup Wizard.
 /// Multi-select grid of agricultural activities organized by category.
-class ActivitySelectionStep extends GetView<WizardController> {
-  ActivitySelectionStep({super.key});
+class ActivitySelectionStep extends StatelessWidget {
+  final WizardController? controller;
+  final ActivityLocalDataSource _activityDataSource = ActivityLocalDataSource();
 
-  final ActivityLocalDataSource _activityDataSource =
-      ActivityLocalDataSource();
+  ActivitySelectionStep({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
+    final ctrl = controller ?? Get.find<WizardController>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Agricultural Activities'),
@@ -22,7 +26,7 @@ class ActivitySelectionStep extends GetView<WizardController> {
       body: Column(
         children: [
           // Step progress indicator
-          _StepProgressIndicator(currentStep: 2, totalSteps: 8),
+          const StepProgressIndicator(currentStep: 2, totalSteps: 8),
           const Divider(height: 1),
           Expanded(
             child: FutureBuilder<List<Activity>>(
@@ -39,10 +43,11 @@ class ActivitySelectionStep extends GetView<WizardController> {
                 // Group by category
                 final categories = <String, List<Activity>>{};
                 for (final activity in activities) {
-                  if (categories[activity.category] == null) {
-                    categories[activity.category] = [];
+                  final cat = activity.category ?? 'other';
+                  if (categories[cat] == null) {
+                    categories[cat] = [];
                   }
-                  categories[activity.category]!.add(activity);
+                  categories[cat]!.add(activity);
                 }
 
                 return ListView(
@@ -52,7 +57,7 @@ class ActivitySelectionStep extends GetView<WizardController> {
                     return _CategorySection(
                       category: category,
                       activities: actList,
-                      controller: controller,
+                      controller: ctrl,
                     );
                   }).toList(),
                 );
@@ -61,8 +66,8 @@ class ActivitySelectionStep extends GetView<WizardController> {
           ),
           // Navigation buttons
           _NavigationButtons(
-            onPrevious: controller.previousStep,
-            onNext: controller.nextStep,
+            onPrevious: ctrl.previousStep,
+            onNext: ctrl.nextStep,
           ),
         ],
       ),
@@ -101,7 +106,7 @@ class _CategorySection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ...activities.map((activity) => _ActivityCheckbox(activity: activity)),
+          ...activities.map((activity) => _ActivityCheckbox(activity: activity, controller: controller)),
         ],
       ),
     );
@@ -110,12 +115,12 @@ class _CategorySection extends StatelessWidget {
 
 class _ActivityCheckbox extends StatelessWidget {
   final Activity activity;
+  final WizardController controller;
 
-  const _ActivityCheckbox({required this.activity});
+  const _ActivityCheckbox({required this.activity, required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
     final isSelected =
         controller.selectedActivities.any((a) => a.id == activity.id);
 
@@ -135,7 +140,7 @@ class _ActivityCheckbox extends StatelessWidget {
                   color: isSelected ? Colors.green[100] : Colors.white,
                   border: Border(
                     bottom: BorderSide(
-                      color: isSelected ? Colors.green : Colors.grey[300],
+                      color: isSelected ? Colors.green : Colors.grey[300]!,
                       width: 2,
                     ),
                   ),
@@ -175,14 +180,14 @@ class _ActivityCheckbox extends StatelessWidget {
   }
 }
 
-class _NavigationButtons extends StatelessWidget;
-final VoidCallback onPrevious;
-final VoidCallback onNext;
+class _NavigationButtons extends StatelessWidget {
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
 
-const _NavigationButtons({
-  required this.onPrevious,
-  required this.onKey,
-});
+  const _NavigationButtons({
+    required this.onPrevious,
+    required this.onNext,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -192,12 +197,10 @@ const _NavigationButtons({
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (key > 0) ...[
-            TextButton(
-              onPressed: onPrevious,
-              child: const Text('Back'),
-            ),
-          ],
+          TextButton(
+            onPressed: onPrevious,
+            child: const Text('Back'),
+          ),
           ElevatedButton(
             onPressed: onNext,
             child: const Text('Next'),

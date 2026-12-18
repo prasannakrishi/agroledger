@@ -1,5 +1,5 @@
 import '../../domain/entities/setup_workspace.dart';
-import '../../domain/validation/activity_validator.dart';
+import '../../domain/validation/workspace_validator.dart';
 
 /// Local datasource for saving and loading setup draft progress.
 /// Works offline; saves draft after each step for resumption after restart.

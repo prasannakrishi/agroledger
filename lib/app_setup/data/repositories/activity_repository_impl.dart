@@ -1,3 +1,4 @@
+import '../../domain/entities/activity.dart';
 import '../../domain/repositories/activity_repository.dart';
 import '../datasources/activity_local_datasource.dart';
 

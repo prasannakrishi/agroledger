@@ -1,3 +1,7 @@
+import '../../../domain/entities/workspace.dart';
+import 'activity.dart';
+import 'measurement.dart';
+
 /// The complete configured workspace resulting from the App Setup Wizard.
 /// This entity represents the fully configured state after all 8 steps are completed.
 class SetupWorkspace {

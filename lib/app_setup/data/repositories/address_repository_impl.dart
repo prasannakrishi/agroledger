@@ -1,5 +1,4 @@
 import '../../domain/entities/address.dart';
-import '../../domain/repositories/activity_repository.dart';
 
 /// Implementation of address repository using local bundled catalogue data.
 /// Works offline with stable Nepal administrative division reference codes.
@@ -53,8 +52,12 @@ class AddressRepositoryImpl {
   /// Validate that the address hierarchy is consistent.
   bool isValidAddress(NepalAddress address) {
     if (address.province == null || address.district == null ||
-        address.municipality == null) return false;
-    if (address.ward != null && !WardCatalogue.isValidWard(address.ward!)) return false;
+        address.municipality == null) {
+      return false;
+    }
+    if (address.ward != null && !WardCatalogue.isValidWard(address.ward!)) {
+      return false;
+    }
     return true;
   }
 }

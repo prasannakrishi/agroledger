@@ -18,7 +18,7 @@ class ActivityLocalDataSource implements ActivityRepository {
 
   @override
   Future<List<String>> getActivityIdsByCategory(String category) async {
-    return ActivityCatalogue.getIdsByCategory(category);
+    return Activity.getIdsByCategory(category);
   }
 
   @override
