@@ -139,3 +139,8 @@ The guided local App Setup is part of the Stage 1 foundation:
 - [ ] Offline draft persistence, resume, validation, and idempotent completion.
 
 Deferred to a future online/subscription-enabled organization setup: Google Maps/GPS location and polygon field marking, plus setup-time employee/headcount configuration. This deferral does not remove separate worker records, attendance, or workforce-management modules.
+
+
+## Stage 1 architecture alignment work
+
+The revised Workspace → Site → Season / Production Cycle model is authoritative. The implementation branch has a documented source audit and ordered remediation plan in [STAGE_1_FOUNDATION_ALIGNMENT_PLAN.md](STAGE_1_FOUNDATION_ALIGNMENT_PLAN.md). Implementation must complete P0 domain/database alignment before expanding App Setup and shared business modules. Do not mark roadmap items complete until the implementation branch has evidence and current verification results.
