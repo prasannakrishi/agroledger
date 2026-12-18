@@ -16,7 +16,11 @@ The current local application uses a single-user, local workspace model. Do not 
 - Selecting another season changes the active season context used by season-scoped dashboard summaries, operations, and relevant records.
 - Do not confuse changing the selected season with creating, editing, or closing a season.
 
-## 3. Season model
+## 3. Activity / Production Cycle model
+
+A Site may run multiple concurrent Activities / Production Cycles. The Activity is the primary operational context and attributable cost/output unit. Crop Season is a crop-specific cycle detail, not the universal cycle model for dairy, livestock, poultry, aquaculture, orchard or other activity types.
+
+## 3A. Crop Season model
 
 A Season is a production/operational cycle under the same local Farm Workspace. The model must support more than crop farming, including (but not limited to):
 - Crop production

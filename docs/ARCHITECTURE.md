@@ -8,6 +8,10 @@ AgroLedger is a Flutter, feature-first application using Clean Architecture boun
 
 The architecture is provider-aware but not provider-coupled: domain contracts must not depend on Drift, Supabase, or Firebase SDK types.
 
+## 1A. Authoritative domain hierarchy
+
+The locked logical domain hierarchy is **Organization OR Individual owner/workspace → Multiple Sites → Multiple concurrent Activities / Production Cycles**. Activity / Production Cycle is the primary operational and attributable cost/output unit. Land/Plot are optional physical resources; Crop Season is crop-specific, not universal. Shared accounting is reusable across activity types. See [DOMAIN_ARCHITECTURE.md](DOMAIN_ARCHITECTURE.md) and ADR-020 in [DECISIONS.md](DECISIONS.md). Older schema and folder names may remain during transition; do not perform destructive renames without an explicit tested migration.
+
 ## 2. Application layers
 
 - **Presentation:** Flutter screens/widgets and GetX controllers. Controllers coordinate UI state only.
