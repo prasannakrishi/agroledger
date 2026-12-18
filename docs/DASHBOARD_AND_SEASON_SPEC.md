@@ -3,37 +3,34 @@
 **Status:** Approved design baseline — 2026-12-16  
 **Scope:** Local workspace dashboard, season selection, and production-cycle operations.
 
-## 1. Workspace context
+## 1. Workspace and Site context
 
-The current local application uses a single-user, local workspace model. Do not introduce organization/farm switching into the current local dashboard. The dashboard identifies the current farm/workspace and the selected active season.
-
+The application opens the selected Workspace, whose type is Organization or Individual. An Individual is the owner/login user when authenticated; an Organization is the owner with authorized app users. The dashboard operates within a selected Site (Farm/location). Farm → Land → Plot may be used to describe physical subdivisions where applicable; Land/Plot are optional for non-land-based production.
 ## 2. Dashboard header
 
-- Display the Farm name prominently.
-- Display the currently selected active Season name in the workspace header.
+- Display the current Workspace/Site context clearly, including the Site/Farm name.
+- Display the currently selected active Season / Production Cycle name in the workspace header.
 - Place a downward chevron beside the Season name.
-- Tapping the season selector opens the available season list.
-- Selecting another season changes the active season context used by season-scoped dashboard summaries, operations, and relevant records.
-- Do not confuse changing the selected season with creating, editing, or closing a season.
+- Tapping the selector opens the available Seasons / Production Cycles for the current Site.
+- Selecting another cycle changes the active production context used by cycle-scoped dashboard summaries, operations and relevant records.
+- Do not confuse changing the selected cycle with creating, editing or completing a cycle.
 
-## 3. Activity / Production Cycle model
+## 3. Season / Production Cycle model
 
-A Site may run multiple concurrent Activities / Production Cycles. The Activity is the primary operational context and attributable cost/output unit. Crop Season is a crop-specific cycle detail, not the universal cycle model for dairy, livestock, poultry, aquaculture, orchard or other activity types.
+A Site may run multiple concurrent Seasons / Production Cycles. A Season represents an active crop, product, batch or other production cycle and is the primary operational context and attributable cost/output unit. Each production type has its own lifecycle and operational fields.
 
-## 3A. Crop Season model
+### 3A. Production-cycle types
 
-A Season is a production/operational cycle under the same local Farm Workspace. The model must support more than crop farming, including (but not limited to):
-- Crop production
+The shared Season / Production Cycle concept supports (but is not limited to):
+- Crop production (for example rice, wheat, maize or vegetables)
 - Fish / aquaculture
 - Dairy
 - Goat / livestock
 - Poultry
 - Orchard / perennial production
-- Other configurable production activities
+- Nursery and other configurable production activities
 
-Use a shared Season/Production Cycle concept with type-specific operational details. Do not force every activity type into crop-only fields.
-
-For crop production, the crop cycle begins with the first production activity such as land preparation or nursery/seed sowing, continues through field operations and harvest, and includes bringing harvested produce into the farm's custody/storage. Sales and income collection may continue after production work is completed. Production completion must therefore not automatically close or hide the season's subsequent sales and financial activity.
+Do not force every type into crop-only fields. For crop production, the cycle begins with the first production operation (such as land preparation or nursery/seed sowing), continues through harvest and bringing produce into farm custody. Sales and income collection may continue after production work is complete. Production completion must not automatically close the cycle's later sales and financial activity.
 
 ## 4. Shared and type-specific modules
 
@@ -57,8 +54,8 @@ The operations list and detail forms may present type-specific labels and fields
 
 ## 6. Season selection behavior
 
-- The selector lists the seasons belonging to the current local workspace.
-- The selected season is a UI/workspace context, not a separate farm or organization.
+- The selector lists the Seasons / Production Cycles belonging to the current Site.
+- The selected Season / Production Cycle is the active operational context within the current Site and Workspace.
 - Changing the selected season must not rewrite historical transaction ownership.
 - Records that are intentionally workspace-wide or not season-scoped remain visible according to their own scope.
 - Do not add Season-wise filtering to Party Management; Party browsing is based on All / Income / Expenses and its own filters.
