@@ -248,26 +248,27 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - See `ATTENDANCE_SPEC.md`, `PARTY_MANAGEMENT_SPEC.md`, and `DATA_MODEL.md`.
 
 
-## ADR-020 — Owner → Sites → concurrent Activities / Production Cycles
-**Status:** Accepted and LOCKED — 2026-12-18
+## ADR-020 — Workspace → Site → Season / Production Cycle
+**Status:** Accepted and LOCKED — revised by project owner, 2026-12-18
 
-**Context:** The prior documentation described incompatible universal hierarchies (`Organization → Site → Plot → Crop Season` and `Workspace → Farm → Land → Plot`). The product must support crop and non-crop agricultural operations with accurate activity-level operational and financial calculations.
+**Context:** The initial ADR-020 separated Login User from the owner/workspace and treated Sites and Activities as separate logical levels. The project owner clarified the intended product model: Workspace itself is Organization or Individual (the Individual is the login user when authenticated); Farm/Land/Plot describe the Site structure; Season represents the active crop/product or other production cycle. AgroLedger is still in early development, so disposable development data may be reset rather than requiring unnecessary legacy migration work.
 
 **Decision:**
-- The canonical logical hierarchy is `Organization OR Individual (owner/workspace) → Multiple Sites → Multiple concurrent Activities / Production Cycles`.
-- Organization and Individual are alternative owner/workspace types. Login identity is separate from the owner/workspace record. Free Individual use remains local-only/offline-capable without mandatory login.
-- A Site is a physical or operational location. Site count is governed by configurable subscription entitlements; no unapproved numeric quota may be hardcoded.
-- A Site may contain multiple simultaneous Activities / Production Cycles, including crop, dairy, livestock, poultry, aquaculture, orchard, nursery, and future configurable types.
-- Activity / Production Cycle is the primary operational and attributable cost/output accounting unit. Each type owns its lifecycle, logs, inputs, labour allocation, production/output and attributable financial results.
-- Land and Plot are optional physical resources. Plot is never a mandatory parent for non-land-based activities.
-- Crop Season is crop-specific; it is not a universal lifecycle required by dairy, poultry, livestock, aquaculture or other activity types.
-- Shared income, expenses, purchases, payments, receivables, payables, inventory, production, sales and reporting capabilities are reusable across activity types. Type-specific workflows remain modular.
-- Transactions may be owner-, Site- or Activity-scoped according to their business meaning. Genuine overhead/shared transactions need not be forced onto an Activity.
-- Production completion does not automatically close later sales, income collection, inventory or financial settlement.
-- Owner-level reports consolidate Sites; Site-level reports consolidate Activities; Activity-level reports provide operational and financial detail.
-- This is the authoritative logical model. Existing schema names/relationships may remain during transition, but any schema migration must be explicit, tested and preserve historical records.
+- The top-level data boundary is **Workspace**, whose type is either **Organization** or **Individual**.
+- For an Individual workspace, the Individual owner is the workspace principal and the login user when authentication is enabled. Do not create a duplicate Individual owner record. Free local use may create a local owner identity without mandatory login or internet.
+- For an Organization workspace, the Organization is the workspace owner; authenticated users are its authorized owner/admin/member identities and are associated through membership/role records.
+- **Site** is the farm/location boundary. Farm → Land → Plot may describe its physical subdivisions where applicable. Land and Plot are optional for non-land-based facilities and production.
+- Each Site supports multiple concurrent **Seasons / Production Cycles**. A Season represents an active crop, product, batch, or other production cycle, not only a crop/calendar season.
+- Season / Production Cycle is the primary operational and attributable cost/output accounting unit. Type-specific workflows, lifecycle, fields and logs remain modular.
+- Shared income, expenses, purchases, payments, receivables, payables, inventory, production, sales and reporting capabilities are reusable across production types.
+- Transactions may be Workspace-, Site-, or Season-scoped according to business meaning. Genuine shared overheads need not be forced onto a Season.
+- Completing production does not automatically close later sales, income collection, inventory or financial settlement.
+- Preserve offline-first/local data behavior. Site entitlements remain configurable; do not hardcode unapproved quotas.
+- Since development is at an early stage, local development/test/demo data may be cleared when required by schema changes. Do not create complex migration work to preserve disposable test data. Never reset real customer or production/financial data; if such data exists, migrate it explicitly and test preservation.
 
 **Consequences:**
 - `docs/DOMAIN_ARCHITECTURE.md` is the canonical detailed domain architecture.
-- Older universal hierarchy statements are superseded where they conflict with ADR-020.
-- Before changing Drift tables/domain entities, prepare a current-schema mapping and tested migration plan. Do not perform an unreviewed destructive rename or data migration.
+- This revised ADR-020 supersedes the earlier ADR-020 interpretation and conflicting hierarchy statements in older documents.
+- Existing schema and code names may be mapped to Workspace → Site → Season / Production Cycle. Update implementation deliberately; do not silently retain contradictory ownership semantics.
+- Development database reset is acceptable only after confirming the target contains disposable development/test data.
+
