@@ -8,7 +8,7 @@ import '../features/farms/farm_form_page.dart';
 import '../features/startup/splash_binding.dart';
 import '../features/startup/splash_page.dart';
 import '../features/startup/startup_language_page.dart';
-import 'app_setup/presentation/presentation.dart';
+import 'package:agroledger/app_setup/presentation/presentation.dart';
 
 abstract final class Routes {
   static const String splash = '/';
@@ -57,7 +57,7 @@ abstract final class AppPages {
     ),
     GetPage<dynamic>(
       name: Routes.appSetup,
-      page: () => const WizardController(),
+      page: () => const SetupWizardPage(),
     ),
   ];
 }

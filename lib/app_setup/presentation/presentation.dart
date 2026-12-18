@@ -6,6 +6,7 @@ export 'steps/financial_configuration_step.dart';
 export 'steps/regional_preferences_step.dart';
 export 'steps/review_confirmation_step.dart';
 export 'steps/setup_complete_step.dart';
+export 'steps/setup_wizard_page.dart';
 export 'steps/step_progress_indicator.dart';
 export 'steps/reusable_forms.dart';
 

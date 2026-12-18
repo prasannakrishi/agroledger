@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
+
+import '../wizard_controller.dart';
+import 'step_progress_indicator.dart';
 
 /// Regional Preferences screen - Step 5 of the 8-step App Setup Wizard.
 /// Language, time zone, and regional settings for Nepal.
-class RegionalPreferencesStep extends GetView<WizardController> {
-  RegionalPreferencesStep({super.key});
+class RegionalPreferencesStep extends StatelessWidget {
+  final WizardController controller;
+
+  const RegionalPreferencesStep({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
     // Nepal locales - Nepali and English
     final locales = ['en', 'ne'];
     // Time zones relevant to Nepal/Asia region
@@ -26,19 +28,19 @@ class RegionalPreferencesStep extends GetView<WizardController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Step progress
-            _StepProgressIndicator(currentStep: 5, totalSteps: 8),
+            const StepProgressIndicator(currentStep: 5, totalSteps: 8),
             const Divider(height: 1),
             const SizedBox(height: 16),
             const Text(
               'Set your regional and language preferences.',
-              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const Spacer(),
             // Language Selection
-            _buildLanguageSection(context, locales, controller),
+            _buildLanguageSection(context, locales),
             const SizedBox(height: 24),
             // Time Zone Selection
-            _buildTimeZoneSection(context, timeZones, controller),
+            _buildTimeZoneSection(context, timeZones),
             const Spacer(),
             // Navigation
             _NavigationButtons(
@@ -51,10 +53,9 @@ class RegionalPreferencesStep extends GetView<WizardController> {
     );
   }
 
-  Widget _buildLanguageSection(
-      BuildContext context, List<String> locales, WizardController controller) {
-    final selectedLocale =
-        controller.regionalPreferences.value?.locale ?? 'en';
+  Widget _buildLanguageSection(BuildContext context, List<String> locales) {
+    final selectedLanguage =
+        controller.regionalPreferences.value?.language ?? 'en';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +70,7 @@ class RegionalPreferencesStep extends GetView<WizardController> {
             labelText: 'Language',
             border: OutlineInputBorder(),
           ),
-          value: selectedLocale,
+          initialValue: selectedLanguage,
           items: locales.map((locale) {
             final label = locale == 'ne' ? 'Nepali (नेपाली)' : 'English';
             return DropdownMenuItem(
@@ -80,7 +81,7 @@ class RegionalPreferencesStep extends GetView<WizardController> {
           onChanged: (value) {
             controller.updateRegionalPreferences(
               controller.regionalPreferences.value!.copyWith(
-                locale: value,
+                language: value,
               ),
             );
           },
@@ -89,8 +90,7 @@ class RegionalPreferencesStep extends GetView<WizardController> {
     );
   }
 
-  Widget _buildTimeZoneSection(
-      BuildContext context, List<String> timeZones, WizardController controller) {
+  Widget _buildTimeZoneSection(BuildContext context, List<String> timeZones) {
     final selectedTimeZone =
         controller.regionalPreferences.value?.timeZone ?? '';
 
@@ -107,7 +107,7 @@ class RegionalPreferencesStep extends GetView<WizardController> {
             labelText: 'Time Zone',
             border: OutlineInputBorder(),
           ),
-          value: selectedTimeZone.isNotEmpty ? selectedTimeZone : null,
+          initialValue: selectedTimeZone.isNotEmpty ? selectedTimeZone : null,
           items: timeZones.map((tz) {
             final label = _getTimeZoneLabel(tz);
             return DropdownMenuItem(

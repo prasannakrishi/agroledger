@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
+import 'package:get/get.dart';
+
+import '../wizard_controller.dart';
 
 /// Setup Complete screen - Step 7 of the 8-step App Setup Wizard.
 /// Displays completion confirmation and navigates to dashboard.
-class SetupCompleteStep extends GetView<WizardController> {
-  const SetupCompleteStep({super.key});
+class SetupCompleteStep extends StatelessWidget {
+  final WizardController? controller;
+
+  const SetupCompleteStep({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
+    final controller = this.controller ?? Get.find<WizardController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -38,7 +41,7 @@ class SetupCompleteStep extends GetView<WizardController> {
             const SizedBox(height: 16),
             const Text(
               'Your AgroLedger account has been successfully set up.',
-              style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 16, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
@@ -53,7 +56,7 @@ class SetupCompleteStep extends GetView<WizardController> {
               child: Column(
                 children: [
                   _CompletionItem(
-                    icon: Icons.farm,
+                    icon: Icons.nature,
                     label: 'Workspace Type',
                     value:
                         controller.workspaceType.value.replaceAll('_', ' '),
@@ -65,7 +68,7 @@ class SetupCompleteStep extends GetView<WizardController> {
                         '${controller.selectedActivities.length} selected',
                   ),
                   _CompletionItem(
-                    icon: Icons.area,
+                    icon: Icons.square_foot,
                     label: 'Farm Area',
                     value:
                         '${controller.areaConfiguration.value?.totalArea.value} '
@@ -105,16 +108,16 @@ class SetupCompleteStep extends GetView<WizardController> {
   }
 }
 
-class _CompletionItem extends StatelessWidget;
-final IconData icon;
-final String label;
-final String value;
+class _CompletionItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
 
-const _CompletionItem({
-  required this.icon,
-  required this.label,
-  required this.value,
-});
+  const _CompletionItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {

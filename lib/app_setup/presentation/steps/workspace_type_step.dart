@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
+import 'package:get/get.dart';
+
+import '../wizard_controller.dart';
 
 /// Workspace Type screen - Step 1 of the 8-step App Setup Wizard.
 /// Lets the user choose between Personal Farm or Organization.
-class WorkspaceTypeStep extends GetView<WizardController> {
-  const WorkspaceTypeStep({super.key});
+class WorkspaceTypeStep extends StatelessWidget {
+  final WizardController? controller;
+
+  const WorkspaceTypeStep({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
+    final ctrl = controller ?? Get.find<WizardController>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Workspace Type'),
@@ -19,25 +24,27 @@ class WorkspaceTypeStep extends GetView<WizardController> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: const [
-            Text(
+          children: [
+            const Text(
               'What type of workspace are you setting up?',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
             _WorkspaceOptionCard(
               icon: Icons.person,
               title: 'Personal Farm',
               description: 'For individual farming operations',
               value: 'personal_farm',
+              controller: ctrl,
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             _WorkspaceOptionCard(
-              Icons.business,
+              icon: Icons.business,
               title: 'Organization',
               description: 'For farms, cooperatives, or agribusinesses',
               value: 'organization',
+              controller: ctrl,
             ),
           ],
         ),
@@ -51,12 +58,18 @@ class _WorkspaceOptionCard extends StatelessWidget {
   final String title;
   final String description;
   final String value;
+  final WizardController controller;
 
-  const _WorkspaceOptionCard(this.icon, this.title, this.description, this.value);
+  const _WorkspaceOptionCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.value,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
     final isSelected = controller.workspaceType.value == value;
 
     return GestureDetector(
@@ -90,7 +103,7 @@ class _WorkspaceOptionCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     description,
-                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]!),
                   ),
                 ],
               ),

@@ -1,5 +1,5 @@
-import '../../domain/entities/setup_workspace.dart';
-import '../../domain/validation/activity_validator.dart';
+import '../entities/setup_workspace.dart';
+import 'activity_validator.dart';
 
 /// Validates the complete setup workspace entity.
 class WorkspaceValidator {

@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
+import 'package:get/get.dart';
+
+import '../wizard_controller.dart';
+import 'step_progress_indicator.dart';
 
 /// Review & Confirmation screen - Step 6 of the 8-step App Setup Wizard.
 /// Summary of all selections before final submission.
-class ReviewConfirmationStep extends GetView<WizardController> {
-  ReviewConfirmationStep({super.key});
+class ReviewConfirmationStep extends StatelessWidget {
+  final WizardController? controller;
+
+  const ReviewConfirmationStep({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
+    final controller = this.controller ?? Get.find<WizardController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -22,12 +26,12 @@ class ReviewConfirmationStep extends GetView<WizardController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Step progress
-            _StepProgressIndicator(currentStep: 6, totalSteps: 8),
+            const StepProgressIndicator(currentStep: 6, totalSteps: 8),
             const Divider(height: 1),
             const SizedBox(height: 16),
             const Text(
               'Please review your selections below. You can still go back to make changes.',
-              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 24),
             // Summary cards for each step
@@ -49,8 +53,7 @@ class ReviewConfirmationStep extends GetView<WizardController> {
               title: 'Farm Area',
               value: controller.areaConfiguration.value != null
                   ? '${controller.areaConfiguration.value!.totalArea.value} '
-                      '${controller
-                          .areaConfiguration.value!.totalArea.unit}'
+                      '${controller.areaConfiguration.value!.totalArea.unit}'
                   : 'Not configured',
             ),
             const SizedBox(height: 12),
@@ -62,16 +65,14 @@ class ReviewConfirmationStep extends GetView<WizardController> {
             const SizedBox(height: 12),
             _SummaryCard(
               title: 'Payment Methods',
-              value: controller.financialConfiguration.value?.paymentMethods.isNotEmpty ??
-                      false
+              value: controller.financialConfiguration.value?.paymentMethods.isNotEmpty ?? false
                   ? '${controller.financialConfiguration.value!.paymentMethods.length} method${controller.financialConfiguration.value!.paymentMethods.length > 1 ? 's' : ''} selected'
                   : 'Not selected',
             ),
             const SizedBox(height: 12),
             _SummaryCard(
               title: 'Time Zone',
-              value: controller.regionalPreferences.value?.timeZone.isNotEmpty ??
-                      false
+              value: controller.regionalPreferences.value?.timeZone.isNotEmpty ?? false
                   ? controller.regionalPreferences.value!.timeZone
                   : 'Not set',
             ),
@@ -89,14 +90,14 @@ class ReviewConfirmationStep extends GetView<WizardController> {
   }
 }
 
-class _SummaryCard extends StatelessWidget;
-final String title;
-final String value;
+class _SummaryCard extends StatelessWidget {
+  final String title;
+  final String value;
 
-const _SummaryCard({
-  required this.title,
-  required this.value,
-});
+  const _SummaryCard({
+    required this.title,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -122,16 +123,16 @@ const _SummaryCard({
   }
 }
 
-class _NavigationButtons extends StatelessWidget;
-final VoidCallback onPrevious;
-final VoidCallback onNext;
-final bool isFinalStep;
+class _NavigationButtons extends StatelessWidget {
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final bool isFinalStep;
 
-const _NavigationButtons({
-  required this.onPrevious,
-  required this.onNext,
-  required this.isFinalStep,
-});
+  const _NavigationButtons({
+    required this.onPrevious,
+    required this.onNext,
+    required this.isFinalStep,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +142,7 @@ const _NavigationButtons({
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (!isFinalStep && /* step > 0 */) ...[
+          if (!isFinalStep && /* step > 0 */ true) ...[
             TextButton(
               onPressed: onPrevious,
               child: const Text('Back'),

@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
-import '../../domain/entities/measurement.dart';
+import 'package:get/get.dart';
+
+import '../wizard_controller.dart';
+import 'step_progress_indicator.dart';
 import '../../data/datasources/measurement_local_datasource.dart';
+import '../../domain/entities/activity.dart';
 
 /// Farm Configuration screen - Step 3 of the 8-step App Setup Wizard.
 /// Activity-driven form: shows relevant configuration based on selected activities.
 /// Includes area configuration with Nepal-relevant measurement units.
-class FarmConfigurationStep extends GetView<WizardController> {
-  FarmConfigurationStep({super.key});
+class FarmConfigurationStep extends StatelessWidget {
+  final WizardController? controller;
+  final MeasurementLocalDataSource _measurementDataSource = MeasurementLocalDataSource();
 
-  final MeasurementLocalDataSource _measurementDataSource =
-      MeasurementLocalDataSource();
+  FarmConfigurationStep({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
-    final availableUnits =
-        _measurementDataSource.getLandAreaUnits();
+    final ctrl = controller ?? Get.find<WizardController>();
+    final availableUnits = _measurementDataSource.getLandAreaUnits();
 
     return Scaffold(
       appBar: AppBar(
@@ -31,28 +32,28 @@ class FarmConfigurationStep extends GetView<WizardController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Step progress
-              _StepProgressIndicator(currentStep: 3, totalSteps: 8),
+              const StepProgressIndicator(currentStep: 3, totalSteps: 8),
               const Divider(height: 1),
               const SizedBox(height: 16),
               // Instruction text
               const Text(
                 'Configure your farm settings based on the activities selected above.',
-                style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
               const SizedBox(height: 24),
               // Total Area Configuration
-              _buildTotalAreaSection(context, controller, availableUnits),
+              _buildTotalAreaSection(context, ctrl, availableUnits),
               const SizedBox(height: 24),
               // Location Configuration
-              _buildLocationSection(context, controller),
+              _buildLocationSection(context, ctrl),
               const SizedBox(height: 24),
               // Crop Configuration (activity-driven)
-              _buildCropConfiguration(context, controller),
+              _buildCropConfiguration(context, ctrl),
               const SizedBox(height: 24),
               // Navigation
               _NavigationButtons(
-                onPrevious: controller.previousStep,
-                onNext: controller.nextStep,
+                onPrevious: ctrl.previousStep,
+                onNext: ctrl.nextStep,
               ),
             ],
           ),
@@ -68,7 +69,7 @@ class FarmConfigurationStep extends GetView<WizardController> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children [
+      children: [
         const Text(
           'Total Farm Area',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -82,12 +83,11 @@ class FarmConfigurationStep extends GetView<WizardController> {
               border: OutlineInputBorder(),
             ),
             hint: const Text('Select area value'),
-            value: areaConfig?.totalArea.unit,
             items: availableUnits!.map((unit) {
               final label = _measurementDataSource.getUnitLabel(unit);
               return DropdownMenuItem(
                 value: unit,
-                child: Text('$label'),
+                child: Text(label),
               );
             }).toList(),
             onChanged: (value) {
@@ -131,15 +131,15 @@ class FarmConfigurationStep extends GetView<WizardController> {
   Widget _buildLocationSection(BuildContext context, WizardController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        Text(
+      children: [
+        const Text(
           'Farm Location',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         // Province/District/Municipality selection would go here
         // Using the address repository for Nepal administrative divisions
-        Text('Location selection using Nepal address hierarchy'),
+        const Text('Location selection using Nepal address hierarchy'),
       ],
     );
   }
@@ -176,11 +176,6 @@ class _ActivityConfigCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unitLabel =
-        activity.measurementUnit != null
-            ? '(${activity.measurementUnit})'
-            : '';
-
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -193,7 +188,7 @@ class _ActivityConfigCard extends StatelessWidget {
                 Icon(
                   _getActivityIcon(activity.id),
                   size: 20,
-                  color: Colors.green[700],
+                  color: Colors.green,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -206,14 +201,14 @@ class _ActivityConfigCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              'Configurable fields for $unitLabel',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            const Text(
+              'Configurable fields for this activity type.',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
-            // Placeholder for activity-specific config UI
+            const SizedBox(height: 8),
             const Text(
               'No additional configuration required for this activity type.',
-              style: TextStyle(fontStyle: Italic, color: Colors.grey),
+              style: TextStyle(fontStyle: FontStyle.italic, color: Colors.grey),
             ),
           ],
         ),
@@ -228,11 +223,11 @@ class _ActivityConfigCard extends StatelessWidget {
       case 'livestock':
         return Icons.pets;
       case 'dairy':
-        return Icons.food;
+        return Icons.local_cafe;
       case 'aquaculture':
         return Icons.water;
       case 'horticulture':
-        return Icons.flower;
+        return Icons.nature;
       case 'agricultural_services':
         return Icons.build;
       case 'other':
@@ -260,12 +255,10 @@ class _NavigationButtons extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (/* step > 0 */) ...[
-            TextButton(
-              onPressed: onPrevious,
-              child: const Text('Back'),
-            ),
-          ],
+          TextButton(
+            onPressed: onPrevious,
+            child: const Text('Back'),
+          ),
           ElevatedButton(
             onPressed: onNext,
             child: const Text('Next'),

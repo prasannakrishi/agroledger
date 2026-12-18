@@ -1,5 +1,4 @@
-import '../../domain/entities/activity.dart';
-import '../../domain/entities/activity_entity.dart';
+import '../entities/activity.dart';
 
 abstract class ActivityRepository {
   /// Get all activity categories with their IDs.

@@ -91,7 +91,7 @@ class Measurement {
     required this.value,
     required this.unit,
     this.normalizedSquareMetres,
-  }) : assert(unit != null && unit.isNotEmpty);
+  }) : assert(unit.isNotEmpty);
 
   final double value;
   final String unit; // unit code from UnitCatalogue

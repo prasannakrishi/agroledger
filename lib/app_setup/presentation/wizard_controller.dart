@@ -1,8 +1,9 @@
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../domain/entities/activity.dart';
-import '../../domain/entities/setup_workspace.dart';
-import '../../domain/validation/activity_validator.dart';
-import '../../domain/validation/workspace_validator.dart';
+import 'package:get/get.dart';
+
+import '../domain/entities/activity.dart';
+import '../domain/entities/setup_workspace.dart';
+import '../../../domain/entities/workspace.dart';
+import '../domain/validation/workspace_validator.dart';
 
 /// Controller that orchestrates the 8-step App Setup Wizard state.
 /// Uses GetX for state management. Controllers orchestrate UI state and use cases only;
@@ -60,19 +61,12 @@ class WizardController extends GetxController {
     // }
   }
 
-  /// Determine which step to resume from based on saved draft.
-  int _determineResumeStep(SetupWorkspace draft) {
-    // Return the last incomplete step index
-    // This is a simplified version; full implementation would check each step's completeness
-    return 0;
-  }
-
   /// Advance to the next step, validating the current step first.
   /// Returns true if navigation succeeded, false if validation failed.
   bool nextStep() {
     // Validate current step before advancing
-    final error = stepErrors[currentStep];
-    if (error != null && error.isNotEmpty) {
+    final error = stepErrors[currentStep.value] ?? '';
+    if (error.isNotEmpty) {
       // Show error to user - in a real app, use Get.snackbar or similar
       return false;
     }
@@ -190,12 +184,6 @@ class WizardController extends GetxController {
   String? _validateActivities() {
     if (selectedActivities.isEmpty) {
       return 'Please select at least one agricultural activity.';
-    }
-    // Validate "Other" activity has description
-    final otherActivities = selectedActivities
-        .where((a) => a.id == ActivityCatalogue.other);
-    for (final otherActivity in otherActivities) {
-      // Description would be checked via the activity's config
     }
     return null;
   }

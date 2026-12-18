@@ -1,4 +1,4 @@
-import '../../domain/entities/workspace.dart';
+import '../../../domain/entities/workspace.dart';
 import '../../domain/repositories/workspace_repository.dart';
 
 /// Use case to get or create the active local workspace.

@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import '../../controllers/wizard_controller.dart';
+import 'package:get/get.dart';
+
+import '../wizard_controller.dart';
+import 'step_progress_indicator.dart';
 
 /// Financial Configuration screen - Step 4 of the 8-step App Setup Wizard.
 /// Currency selection, fiscal year, and payment methods.
-class FinancialConfigurationStep extends GetView<WizardController> {
-  FinancialConfigurationStep({super.key});
+class FinancialConfigurationStep extends StatelessWidget {
+  final WizardController? controller;
+
+  const FinancialConfigurationStep({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<WizardController>();
+    final ctrl = controller ?? Get.find<WizardController>();
     final paymentMethods = <String>['cash', 'mobile', 'bank', 'credit'];
 
     return Scaffold(
@@ -23,27 +27,27 @@ class FinancialConfigurationStep extends GetView<WizardController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Step progress
-            _StepProgressIndicator(currentStep: 4, totalSteps: 8),
+            const StepProgressIndicator(currentStep: 4, totalSteps: 8),
             const Divider(height: 1),
             const SizedBox(height: 16),
             const Text(
               'Configure your financial settings.',
-              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const Spacer(),
             // Currency Selection
-            _buildCurrencySection(context, controller),
+            _buildCurrencySection(ctrl),
             const SizedBox(height: 24),
             // Fiscal Year
-            _buildFiscalYearSection(context, controller),
+            _buildFiscalYearSection(ctrl),
             const SizedBox(height: 24),
             // Payment Methods
-            _buildPaymentMethodsSection(context, controller, paymentMethods),
+            _buildPaymentMethodsSection(ctrl, paymentMethods),
             const Spacer(),
             // Navigation
             _NavigationButtons(
-              onPrevious: controller.previousStep,
-              onNext: controller.nextStep,
+              onPrevious: ctrl.previousStep,
+              onNext: ctrl.nextStep,
             ),
           ],
         ),
@@ -51,9 +55,8 @@ class FinancialConfigurationStep extends GetView<WizardController> {
     );
   }
 
-  Widget _buildCurrencySection(
-      BuildContext context, WizardController controller) {
-    final currency = controller.financialConfiguration.value?.currency;
+  Widget _buildCurrencySection(WizardController ctrl) {
+    final currency = ctrl.financialConfiguration.value?.currency;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,15 +71,15 @@ class FinancialConfigurationStep extends GetView<WizardController> {
             labelText: 'Select Currency',
             border: OutlineInputBorder(),
           ),
-          value: currency,
+          initialValue: currency ?? 'NPR',
           items: const [
             DropdownMenuItem(value: 'NPR', child: Text('Nepalese Rupee (NPR)')),
             DropdownMenuItem(value: 'USD', child: Text('US Dollar (USD)')),
             DropdownMenuItem(value: 'EUR', child: Text('Euro (EUR)')),
           ],
           onChanged: (value) {
-            controller.updateFinancialConfiguration(
-              controller.financialConfiguration.value?.copyWith(
+            ctrl.updateFinancialConfiguration(
+              ctrl.financialConfiguration.value?.copyWith(
                 currency: value,
               ),
             );
@@ -86,11 +89,10 @@ class FinancialConfigurationStep extends GetView<WizardController> {
     );
   }
 
-  Widget _buildFiscalYearSection(
-      BuildContext context, WizardController controller) {
-    final fc = controller.financialConfiguration.value;
-    final startYear = fc?.fiscalYearStart ?? DateTime.now().year;
-    final endYear = fc?.fiscalYearEnd ?? DateTime.now().year + 1;
+  Widget _buildFiscalYearSection(WizardController ctrl) {
+    final fc = ctrl.financialConfiguration.value;
+    final startYear = fc?.fiscalYearStart?.year ?? DateTime.now().year;
+    final endYear = fc?.fiscalYearEnd?.year ?? DateTime.now().year + 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +103,7 @@ class FinancialConfigurationStep extends GetView<WizardController> {
         ),
         const SizedBox(height: 8),
         Row(
-          children: const [
+          children: [
             Expanded(
               child: Text('Start year:'),
             ),
@@ -112,48 +114,69 @@ class FinancialConfigurationStep extends GetView<WizardController> {
         ),
         const SizedBox(height: 8),
         Row(
-          children: Expanded(
-            child: DropdownButtonFormField<int>(
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Start year',
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: 'Start year',
+                ),
+                initialValue: startYear,
+                items: List.generate(
+                  DateTime.now().year + 5 - 2000 + 1,
+                  (i) => DropdownMenuItem(
+                    value: 2000 + i,
+                    child: Text('${2000 + i}'),
+                  ),
+                ),
+                onChanged: (value) {
+                  if (value == null || fc == null) return;
+                  final newEndYear = fc.fiscalYearEnd?.year ?? value + 1;
+                  ctrl.updateFinancialConfiguration(
+                    fc.copyWith(
+                      fiscalYearStart: DateTime(value),
+                      fiscalYearEnd: DateTime(newEndYear),
+                    ),
+                  );
+                },
               ),
-              value: startYear,
-              rangeStart: 2000,
-              rangeEnd: DateTime.now().year + 5,
-              onChanged: (value) {
-                controller.updateFinancialConfiguration(
-                  fc!.copyWith(fiscalYearStart: value!),
-                );
-              },
             ),
-          ),
-          Expanded(
-            child: DropdownButtonFormField<int>(
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'End year',
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: 'End year',
+                ),
+                initialValue: endYear,
+                items: List.generate(
+                  10,
+                  (i) => DropdownMenuItem(
+                    value: DateTime.now().year + i,
+                    child: Text('${DateTime.now().year + i}'),
+                  ),
+                ),
+                onChanged: (value) {
+                  if (value == null || fc == null) return;
+                  final newStartYear = fc.fiscalYearStart?.year ?? value - 1;
+                  ctrl.updateFinancialConfiguration(
+                    fc.copyWith(
+                      fiscalYearStart: DateTime(newStartYear),
+                      fiscalYearEnd: DateTime(value),
+                    ),
+                  );
+                },
               ),
-              value: endYear,
-              rangeStart: DateTime.now().year,
-              rangeEnd: DateTime.now().year + 10,
-              onChanged: (value) {
-                controller.updateFinancialConfiguration(
-                  fc!.copyWith(fiscalYearEnd: value!),
-                );
-              },
             ),
-          ),
+          ],
         ),
       ],
     );
   }
 
   Widget _buildPaymentMethodsSection(
-      BuildContext context, WizardController controller,
-      List<String> paymentMethods) {
+      WizardController ctrl, List<String> paymentMethods) {
     final selectedMethods =
-        controller.financialConfiguration.value?.paymentMethods ?? [];
+        ctrl.financialConfiguration.value?.paymentMethods ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,8 +200,8 @@ class FinancialConfigurationStep extends GetView<WizardController> {
                 } else {
                   current.remove(method);
                 }
-                controller.updateFinancialConfiguration(
-                  controller.financialConfiguration.value!.copyWith(
+                ctrl.updateFinancialConfiguration(
+                  ctrl.financialConfiguration.value!.copyWith(
                     paymentMethods: current,
                   ),
                 );
